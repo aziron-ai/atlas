@@ -87,14 +87,17 @@ test.describe("atlas product and documentation", () => {
   });
 
   test("installation and assistant setup use current public coordinates", async ({ page }) => {
+    await page.goto(`${baseURL}#docs/tour`, { waitUntil: "networkidle" });
+    await page.getByTestId("docs-article").getByRole("link", { name: "Installation guide" }).click();
+    await expect(page).toHaveURL(/#docs\/installation$/);
+
     await page.goto(`${baseURL}#docs/installation`, { waitUntil: "networkidle" });
     await expect(page.getByTestId("docs-article")).toContainText("aziron-ai/atlas/atlas");
     await expect(page.getByTestId("docs-article")).toContainText("@aziron/atlas");
     await expect(page.getByTestId("docs-article")).toContainText("@aziron-ai/atlas");
     const article = page.getByTestId("docs-article");
     for (const example of [
-      `@aziron/atlas@${release}`, `@aziron-ai/atlas@${release}`, `VERSION=${release}`,
-      ...["deb", "rpm", "apk"].map(ext => `atlas_${release}_linux_amd64.${ext}`),
+      `@aziron/atlas@${release}`, `VERSION=${release}`, "brew install --cask atlas", "atlas update apply",
     ]) {
       await expect(article).toContainText(example);
     }
@@ -112,8 +115,7 @@ test.describe("atlas product and documentation", () => {
       const response = await page.goto(new URL("docs/installation/", baseURL).toString());
       expect(response.status()).toBe(200);
       for (const example of [
-        `@aziron/atlas@${release}`, `@aziron-ai/atlas@${release}`, `VERSION=${release}`,
-        ...["deb", "rpm", "apk"].map(ext => `atlas_${release}_linux_amd64.${ext}`),
+        `@aziron/atlas@${release}`, `VERSION=${release}`, "brew install --cask atlas", "atlas update apply",
       ]) {
         await expect(page.locator("article")).toContainText(example);
       }

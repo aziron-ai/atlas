@@ -169,6 +169,7 @@ Read more: [CLI reference](cli).
    and HTTP API of `atlas serve`, and MCP for assistants (`atlas mcp`, or
    `atlas serve --mcp`).
 
-[Core concepts](concepts) explains snapshots, scope and output control;
-[Getting started](getting-started) takes you from install to the first
-answer.
+Install Atlas with Homebrew or npm using the [Installation guide](installation).
+Then follow [Getting started](getting-started) to index your first repository.
+
+[Core concepts](concepts) explains snapshots, scope, and output control.

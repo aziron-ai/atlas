@@ -1151,18 +1151,18 @@ function DocsPage({ slug, data }) {
     case "installation":
       return (
         <>
-          <p className="docs-lead">Atlas ships through five channels that all install the same native binary. Pick the channel that matches how you manage software on the target machine:</p>
+          <p className="docs-lead">Install Atlas {RELEASE} through Homebrew, the public npm registry, or a GitHub release archive.</p>
           <div className="docs-table-wrap"><table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody>
             <tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr>
             <tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr>
-            <tr><td>npm (GitHub Packages)</td><td>Organization CI that already uses GitHub Packages</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr>
             <tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr>
-            <tr><td>Linux package</td><td>Fleet management with <code>.deb</code>/<code>.rpm</code>/<code>.apk</code></td><td>amd64 and arm64</td></tr>
           </tbody></table></div>
           <ProseSection title="Homebrew (macOS and Linux)">
             <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
             <Command>{`brew install --cask aziron-ai/atlas/atlas\natlas version`}</Command>
             <p>Homebrew names fully qualified casks as <code>&lt;owner&gt;/&lt;tap&gt;/&lt;cask&gt;</code>. The repository <code>aziron-ai/homebrew-atlas</code> becomes the tap <code>aziron-ai/atlas</code>; the cask and the installed executable are both named <code>atlas</code>.</p>
+            <p>If you already tapped <code>aziron-ai/atlas</code>, use <code>brew install --cask atlas</code>. You can also add the tap and use the short command in two steps.</p>
+            <Command>{`brew tap aziron-ai/atlas\nbrew install --cask atlas`}</Command>
           </ProseSection>
           <ProseSection title="npm (public registry)">
             <p>Use npm when Atlas should install through an existing Node toolchain or CI pipeline. The public package needs no registry configuration or GitHub token:</p>
@@ -1174,10 +1174,8 @@ function DocsPage({ slug, data }) {
             <Command>{`ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas`}</Command>
             <p><strong>Since 0.1.55</strong> postinstall honours it. It checks that the path exists, is a file, is executable, and that <code>atlas version</code> prints an Atlas version line within 30 seconds, then copies the binary into the package, replacing any earlier copy. It makes no request to the release host and never falls back to a download: an invalid path fails the install with a message that names the problem. A relative path resolves against the directory you ran <code>npm</code> from. <code>ATLAS_SKIP_DOWNLOAD=1</code> makes postinstall do nothing and takes precedence over <code>ATLAS_BINARY</code>. <code>checksums.txt</code> covers the release archives, not a binary you supply, so verify that binary yourself (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/151" target="_blank" rel="noreferrer">#151</a>).</p>
             <h3>GitHub Packages alternative</h3>
-            <p>Atlas is also published to GitHub Packages as <code>@aziron-ai/atlas</code>. Use this coordinate when organization CI already authenticates to GitHub Packages. Point the <code>@aziron-ai</code> scope at GitHub and use a token with <code>read:packages</code>:</p>
+            <p>For existing organization CI that uses <code>@aziron-ai/atlas</code>, choose a version available in its GitHub Packages registry. Use <code>@aziron/atlas</code> from the public npm registry for Atlas {RELEASE}.</p>
             <Command>{`npm config set @aziron-ai:registry https://npm.pkg.github.com\nnpm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN\nnpm install -g @aziron-ai/atlas\natlas version`}</Command>
-            <Command>{`npm install -g @aziron-ai/atlas@${RELEASE}`}</Command>
-            <p>Both npm coordinates install the same wrapper and native Atlas binary for the current platform.</p>
             <Callout kind="tip" label="Simpler path">
               <p>If you do not need npm specifically, Homebrew is the simpler path.</p>
             </Callout>
@@ -1189,18 +1187,21 @@ function DocsPage({ slug, data }) {
             <p><strong>Windows.</strong> Each release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
           </ProseSection>
           <ProseSection title="Native Linux Packages">
-            <p>Use native packages when your fleet is managed through a distribution package manager. Each release includes <code>.deb</code>, <code>.rpm</code>, and <code>.apk</code> packages for amd64 and arm64. Download the matching package from the release page, then install:</p>
-            <Command>{`# Debian or Ubuntu\nsudo dpkg -i atlas_${RELEASE}_linux_amd64.deb\n\n# Fedora or RHEL\nsudo rpm -U atlas_${RELEASE}_linux_amd64.rpm\n\n# Alpine\nsudo apk add --allow-untrusted atlas_${RELEASE}_linux_amd64.apk`}</Command>
+            <p>For releases with a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code> asset, use your distribution's package manager. For Atlas {RELEASE} on Linux, use Homebrew, public npm, or a release archive.</p>
+          </ProseSection>
+          <ProseSection title="Automatic Updates">
+            <p>Automatic updates are on by default for supported Homebrew and global public npm installations. Run <code>atlas update status</code> to check your settings.</p>
+            <p>Starting with 0.1.58, <code>atlas update apply</code> runs your package manager directly. Use <code>--yes</code> to skip the confirmation prompt. See <a className="text-link" href="#docs/upgrade">Upgrade and Uninstall</a> for the one-time upgrade from an older version.</p>
           </ProseSection>
           <ProseSection title="Post-Install: Assistant Bootstrap">
             <p>Homebrew and npm installations run <code>atlas bootstrap</code> after install. Bootstrap registers Atlas as an MCP server and installs the atlas-first skill and CLAUDE.md directive for every detected assistant (Claude desktop and CLI, Codex, Copilot, Cursor, Gemini). It is idempotent — safe to run repeatedly and from a package post-install hook. Inspect the proposed changes at any time without writing anything:</p>
             <Command>{`atlas bootstrap --dry-run`}</Command>
             <p>To prevent the npm post-install bootstrap in managed environments:</p>
             <Command>{`ATLAS_SKIP_BOOTSTRAP=1 npm install -g @aziron/atlas`}</Command>
-            <p>Archive and Linux-package installs do not configure assistants automatically; run <code>atlas bootstrap</code> yourself when you want them connected.</p>
+            <p>When you install from an archive, run <code>atlas bootstrap</code> to connect your assistants.</p>
           </ProseSection>
           <ProseSection title="PATH Note">
-            <p>Assistants launch Atlas by resolving <code>atlas</code> from <code>PATH</code>, so the binary must be reachable from a login shell — not only your current session. Homebrew and the Linux packages handle this; for archives, <code>/usr/local/bin</code> (used above) is on <code>PATH</code> by default on most systems. For npm installs, ensure npm's global bin directory is on <code>PATH</code>.</p>
+            <p>Assistants resolve <code>atlas</code> from the login shell’s <code>PATH</code>. Homebrew links the executable into its bin directory. For npm, make sure the global bin directory is on <code>PATH</code>. The archive example installs into <code>/usr/local/bin</code>.</p>
           </ProseSection>
           <ProseSection title="Verify the Installation">
             <p>Verification confirms three distinct things: the binary is on <code>PATH</code>, it runs, and it is the same binary your assistants will launch.</p>
@@ -2048,19 +2049,17 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
       return (
         <>
           <p className="docs-lead">Upgrade the binary through the channel you installed with, then run the post-upgrade sequence — the binary and the on-disk data have separate version contracts, and skipping the sequence is the most common source of post-upgrade drift.</p>
+          <ProseSection title="Managed Updates in 0.1.58">
+            <p>Automatic updates are on by default for supported Homebrew and global public npm installations. <code>atlas update apply</code> runs the package manager directly and asks for confirmation. Pass <code>--yes</code> to skip the prompt. Explicit updates also work when automatic updates are set to off or notify.</p>
+            <Command>{`atlas update status\natlas update apply`}</Command>
+            <h3>Upgrade from an older version</h3>
+            <p>Run your package manager once to install 0.1.58 or later. For Homebrew with the Atlas tap already added:</p>
+            <Command>{`brew update\nbrew upgrade --cask atlas\natlas version`}</Command>
+            <p>For public npm:</p>
+            <Command>{`npm install -g @aziron/atlas@latest\natlas version`}</Command>
+          </ProseSection>
           <ProseSection title="What's New in 0.1.55">
             <p>Atlas 0.1.55 is a correctness and trust release. A dirty working tree gets a snapshot of its own, every repo-scoped answer says how fresh it is, <code>code_query</code> refuses rather than cite code that does not carry the question, and qualified, case-exact and cross-file names resolve the same way on every surface. There is no schema change. Each item links to its public issue, where the before-and-after evidence is posted.</p>
-            <h3>How to Upgrade</h3>
-            <p>Homebrew:</p>
-            <Command>{`brew update
-brew upgrade --cask aziron-ai/atlas/atlas
-atlas version`}</Command>
-            <p>npm:</p>
-            <Command>{`npm install -g @aziron/atlas@0.1.55
-atlas version`}</Command>
-            <p>To install a binary you already have (offline, behind a proxy, or one you verified yourself), point <code>ATLAS_BINARY</code> at it. Postinstall now honours it: it checks that the file exists, is executable and that <code>atlas version</code> prints an Atlas version line within 30 s, then copies it into the package. It makes no request to the release host and never falls back to a download; an invalid path fails the install. <code>ATLAS_SKIP_DOWNLOAD=1</code> still makes postinstall do nothing and takes precedence (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/151" target="_blank" rel="noreferrer">#151</a>).</p>
-            <Command>{`ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas`}</Command>
-            <p>Archives and Linux packages are on the <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">release page</a>. Then run the post-upgrade sequence further down this page.</p>
             <p><strong>Store compatibility.</strong> No schema change. A dirty snapshot is stored as <code>&lt;sha&gt;+dirty:&lt;tree_hash&gt;</code> in the existing <code>commit_sha</code> column, so an older binary can still open a store 0.1.55 wrote (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/65" target="_blank" rel="noreferrer">#65</a>). Some improvements are written when a file is indexed: import bindings and Go import resolution (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/126" target="_blank" rel="noreferrer">#126</a>), cross-file type provenance for Scala, PHP and Java (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/21" target="_blank" rel="noreferrer">#21</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/24" target="_blank" rel="noreferrer">#24</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/34" target="_blank" rel="noreferrer">#34</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/137" target="_blank" rel="noreferrer">#137</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/139" target="_blank" rel="noreferrer">#139</a>) and image text (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/26" target="_blank" rel="noreferrer">#26</a>). An existing snapshot shows them after one <code>atlas index --reindex</code>.</p>
             <h3>Resolution and Provenance</h3>
             <Bullets>
@@ -2153,14 +2152,11 @@ atlas version`}</Command>
           </ProseSection>
           <ProseSection title="Upgrade per Channel">
             <p>Use the same channel you installed from (see <a className="text-link" href="#docs/installation">Installation</a>).</p>
-            <p>Homebrew:</p>
-            <Command>{`brew update\nbrew upgrade --cask aziron-ai/atlas/atlas\natlas version`}</Command>
-            <p>npm:</p>
-            <Command>{`npm install -g @aziron/atlas\natlas version`}</Command>
+            <p>With supported Homebrew or public npm installs on 0.1.58 or later, run <code>atlas update apply --yes</code> to update without a prompt. The next invocation uses the updated binary.</p>
             <p>Pin a version for reproducible automation:</p>
             <Command>{`npm install -g @aziron/atlas@${RELEASE}`}</Command>
-            <p>For GitHub Packages, use <code>{`@aziron-ai/atlas@${RELEASE}`}</code> with the existing registry authentication.</p>
-            <p>Archives: download the new tar.gz, .deb, .rpm, or .apk from <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>, replace the installed binary, and confirm with <code>atlas version</code>.</p>
+            <p>For an existing GitHub Packages install, select a version available in that registry. Use the public package <code>@aziron/atlas</code> for Atlas {RELEASE}.</p>
+            <p>For an archive install, download the matching binary archive from <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>, verify the checksum, replace the installed binary, and run <code>atlas version</code>.</p>
           </ProseSection>
           <ProseSection title="Post-Upgrade Sequence">
             <p>Run these four commands after every upgrade. Each one closes a specific gap that a binary swap leaves open:</p>
@@ -2384,7 +2380,7 @@ export function ProductFooter({ version = RELEASE }) {
           <div className="footer-links">
             <a href={GITHUB}>GitHub repository</a>
             <a href={`${GITHUB}/releases/latest`}>Latest release</a>
-            <a href="https://github.com/aziron-ai/atlas/pkgs/npm/atlas">npm package</a>
+            <a href="https://www.npmjs.com/package/@aziron/atlas">npm package</a>
           </div>
         </div>
       </div>

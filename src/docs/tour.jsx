@@ -83,7 +83,8 @@ callers modelDenied  total 5
           <li><strong>Graph.</strong> Every query — search, callers, path, impact, report — reads that stored graph. Nothing is guessed at query time.</li>
           <li><strong>Surfaces.</strong> The same graph is served four ways: the CLI, the dashboard and HTTP API of <code>atlas serve</code>, and MCP for assistants (<code>atlas mcp</code>, or <code>atlas serve --mcp</code>).</li>
         </ol>
-        <p><a className="text-link" href="#docs/concepts">Core concepts</a> explains snapshots, scope and output control; <a className="text-link" href="#docs/getting-started">Getting started</a> takes you from install to the first answer.</p>
+        <p>Install Atlas with Homebrew or npm using the <a className="text-link" href="#docs/installation">Installation guide</a>. Then follow <a className="text-link" href="#docs/getting-started">Getting started</a> to index your first repository.</p>
+        <p><a className="text-link" href="#docs/concepts">Core concepts</a> explains snapshots, scope, and output control.</p>
       </ProseSection>
     </>
   );

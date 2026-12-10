@@ -1,15 +1,16 @@
 # Installation
 
-Atlas ships through five channels that all install the same native binary.
-Pick the channel that matches how you manage software on the target machine:
+Install the current Atlas release through Homebrew, public npm, or a GitHub
+release archive. Pick the channel that matches how you manage software on the
+target machine.
 
 | Channel | Best for | Platforms |
 | --- | --- | --- |
 | Homebrew | macOS/Linux workstations; managed upgrades | macOS/Linux amd64 and arm64 |
 | npm (public registry) | Node toolchains, workstations, and public CI | macOS/Linux x64 and arm64; Windows x64 |
-| npm (GitHub Packages) | Organization CI that already uses GitHub Packages | macOS/Linux x64 and arm64; Windows x64 |
+| npm (GitHub Packages) | Organization CI using an available legacy package | Depends on the version |
 | Release archive | Air-gapped hosts, exact-version pinning, Windows | macOS/Linux amd64 and arm64; Windows amd64 |
-| Linux package | Fleet management with `.deb`/`.rpm`/`.apk` | amd64 and arm64 |
+| Linux package | Distribution-managed fleets, where release assets include native packages | Depends on the version |
 
 ## Homebrew (macOS and Linux)
 
@@ -23,7 +24,13 @@ atlas version
 
 Homebrew names fully qualified casks as `<owner>/<tap>/<cask>`. The repository
 `aziron-ai/homebrew-atlas` becomes the tap `aziron-ai/atlas`; the cask and the
-installed executable are both named `atlas`.
+installed executable are both named `atlas`. Once you've added the tap, you can
+use the short cask name:
+
+```sh
+brew tap aziron-ai/atlas
+brew install --cask atlas
+```
 
 ## npm (public registry)
 
@@ -38,7 +45,7 @@ atlas version
 Pin an exact version for reproducible environments:
 
 ```sh
-npm install -g @aziron/atlas@0.1.55
+npm install -g @aziron/atlas@0.1.58
 ```
 
 ### Installing a Binary You Already Have
@@ -63,24 +70,19 @@ supply, so verify that binary yourself
 
 ### GitHub Packages alternative
 
-Atlas is also published to GitHub Packages as `@aziron-ai/atlas`. Use this
-coordinate when organization CI already authenticates to GitHub Packages.
-Point the `@aziron-ai` scope at GitHub and use a token with `read:packages`:
+If your organization already authenticates to GitHub Packages, choose an
+available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.58,
+use the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
+
+For a version available on GitHub Packages, configure the scope and a token
+with `read:packages`:
 
 ```sh
 npm config set @aziron-ai:registry https://npm.pkg.github.com
 npm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN
-npm install -g @aziron-ai/atlas
+npm install -g '@aziron-ai/atlas@<available-version>'
 atlas version
 ```
-
-```sh
-npm install -g @aziron-ai/atlas@0.1.55
-```
-
-Both npm coordinates install the same wrapper and native Atlas binary for the
-current platform. If you do not need npm specifically, Homebrew is the simpler
-path on macOS and Linux.
 
 ## Release Archives
 
@@ -90,7 +92,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.55
+VERSION=0.1.58
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -108,26 +110,26 @@ On Linux, replace the checksum command with `sha256sum -c -` when available.
 
 ### Windows
 
-Each release also includes a Windows amd64 archive. Download it from the same
+The current release also includes a Windows amd64 archive. Download it from the same
 release page, extract the `atlas.exe` executable, and add its directory to
 `PATH`. Alternatively, the npm channel above supports Windows x64.
 
 ## Native Linux Packages
 
-Use native packages when your fleet is managed through a distribution package
-manager. Each release includes `.deb`, `.rpm`, and `.apk` packages for amd64
-and arm64. Download the matching package from the release page, then install:
+If your fleet uses a distribution package manager, check the assets for your
+chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
+distribution's package manager to install it. For Atlas 0.1.58, use Homebrew,
+public npm, or a release archive on Linux.
 
-```sh
-# Debian or Ubuntu
-sudo dpkg -i atlas_0.1.55_linux_amd64.deb
+## Updates
 
-# Fedora or RHEL
-sudo rpm -U atlas_0.1.55_linux_amd64.rpm
+Homebrew and public npm installations enable managed updates by default. Use
+`atlas update status` to see your current version, installation channel, and
+update policy. Run `atlas update apply` to apply an available update, or
+`atlas update apply --yes` to confirm the upgrade in unattended scripts.
 
-# Alpine
-sudo apk add --allow-untrusted atlas_0.1.55_linux_amd64.apk
-```
+For a one-time upgrade from an older installation, see
+[Upgrade and Uninstall](upgrade).
 
 ## Post-Install: Assistant Bootstrap
 

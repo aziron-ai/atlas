@@ -5,6 +5,59 @@ post-upgrade sequence — the binary and the on-disk data have separate version
 contracts, and skipping the sequence is the most common source of
 post-upgrade drift.
 
+## Upgrade per Channel
+
+Use the same channel you installed from. See [Installation](Installation).
+
+### Homebrew and Public npm
+
+Atlas 0.1.58 adds explicit upgrades through `atlas update apply` for Homebrew
+and public npm. Managed upgrades are enabled by default. Atlas delegates them
+to the package manager that installed it. Check your version, installation
+channel, and update policy:
+
+```sh
+atlas update status
+```
+
+Apply an available update from the CLI. Use `--yes` for scripts that need to
+confirm the upgrade without a prompt:
+
+```sh
+atlas update apply
+# For unattended scripts
+atlas update apply --yes
+```
+
+If your older Atlas installation does not support managed apply, upgrade once
+through your package manager. For Homebrew, add the tap if needed:
+
+```sh
+brew tap aziron-ai/atlas
+brew update
+brew upgrade --cask atlas
+atlas version
+```
+
+For public npm:
+
+```sh
+npm install -g @aziron/atlas@latest
+atlas version
+```
+
+### Other Installations
+
+If you use GitHub Packages, choose an available version of the legacy
+`@aziron-ai/atlas` package with the existing registry authentication. For
+Atlas 0.1.58, use public npm.
+
+For an archive installation, download the matching archive from
+[GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), verify
+its checksum, replace the installed binary, and run `atlas version`. For
+releases that include native Linux packages, use your distribution's package
+manager with the matching asset.
+
 ## What's New in 0.1.55
 
 Atlas 0.1.55 is a correctness and trust release. A dirty working tree gets a
@@ -14,25 +67,11 @@ and qualified, case-exact and cross-file names resolve the same way on every
 surface. There is no schema change. Each item links to its public issue, where
 the before-and-after evidence is posted.
 
-### How to Upgrade
+### Binary Override
 
-Homebrew:
-
-```sh
-brew update
-brew upgrade --cask aziron-ai/atlas/atlas
-atlas version
-```
-
-npm:
-
-```sh
-npm install -g @aziron/atlas@0.1.55
-atlas version
-```
-
-To install a binary you already have (offline, behind a proxy, or one you
-verified yourself), point `ATLAS_BINARY` at it. Postinstall now honours it: it
+Atlas 0.1.55 added support for `ATLAS_BINARY` during npm postinstall. Point
+it at a binary you already have (offline, behind a proxy, or one you verified
+yourself). The installer
 checks that the file exists, is executable and that `atlas version` prints an
 Atlas version line within 30 s, then copies it into the package. It makes no
 request to the release host and never falls back to a download; an invalid
@@ -43,10 +82,6 @@ nothing and takes precedence
 ```sh
 ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas
 ```
-
-Archives and Linux packages are on the
-[release page](https://github.com/aziron-ai/atlas/releases/latest). Then run the
-post-upgrade sequence further down this page.
 
 **Store compatibility.** No schema change. A dirty snapshot is stored as
 `<sha>+dirty:<tree_hash>` in the existing `commit_sha` column, so an older
@@ -356,38 +391,6 @@ shows them after one `atlas index --reindex`.
 
 The full catalogue, with types and liveness, is on
 [Configuration](Configuration).
-
-## Upgrade per Channel
-
-Use the same channel you installed from (see [Installation](Installation)).
-
-Homebrew:
-
-```sh
-brew update
-brew upgrade --cask aziron-ai/atlas/atlas
-atlas version
-```
-
-npm:
-
-```sh
-npm install -g @aziron/atlas
-atlas version
-```
-
-Pin a version for reproducible automation:
-
-```sh
-npm install -g @aziron/atlas@0.1.55
-```
-
-For installations sourced from GitHub Packages, use the equivalent
-`@aziron-ai/atlas@0.1.55` coordinate with the existing registry authentication.
-
-Archives: download the new tar.gz, .deb, .rpm, or .apk from
-[GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), replace
-the installed binary, and confirm with `atlas version`.
 
 ## Post-Upgrade Sequence
 

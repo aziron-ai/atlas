@@ -66,34 +66,35 @@
   <main class="wrap">
     <article>
 <h1>Installation</h1>
-<p>Atlas ships through five channels that all install the same native binary. Pick the channel that matches how you manage software on the target machine:</p>
-<table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody><tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr><tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr><tr><td>npm (GitHub Packages)</td><td>Organization CI that already uses GitHub Packages</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr><tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr><tr><td>Linux package</td><td>Fleet management with <code>.deb</code>/<code>.rpm</code>/<code>.apk</code></td><td>amd64 and arm64</td></tr></tbody></table>
+<p>Install the current Atlas release through Homebrew, public npm, or a GitHub release archive. Pick the channel that matches how you manage software on the target machine.</p>
+<table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody><tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr><tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr><tr><td>npm (GitHub Packages)</td><td>Organization CI using an available legacy package</td><td>Depends on the version</td></tr><tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr><tr><td>Linux package</td><td>Distribution-managed fleets, where release assets include native packages</td><td>Depends on the version</td></tr></tbody></table>
 <h2>Homebrew (macOS and Linux)</h2>
 <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
 <pre><code>brew install --cask aziron-ai/atlas/atlas
 atlas version</code></pre>
-<p>Homebrew names fully qualified casks as <code>&lt;owner&gt;/&lt;tap&gt;/&lt;cask&gt;</code>. The repository <code>aziron-ai/homebrew-atlas</code> becomes the tap <code>aziron-ai/atlas</code>; the cask and the installed executable are both named <code>atlas</code>.</p>
+<p>Homebrew names fully qualified casks as <code>&lt;owner&gt;/&lt;tap&gt;/&lt;cask&gt;</code>. The repository <code>aziron-ai/homebrew-atlas</code> becomes the tap <code>aziron-ai/atlas</code>; the cask and the installed executable are both named <code>atlas</code>. Once you've added the tap, you can use the short cask name:</p>
+<pre><code>brew tap aziron-ai/atlas
+brew install --cask atlas</code></pre>
 <h2>npm (public registry)</h2>
 <p>Use npm when Atlas should install through an existing Node toolchain or CI pipeline. The public package needs no registry configuration or GitHub token:</p>
 <pre><code>npm install -g @aziron/atlas
 atlas version</code></pre>
 <p>Pin an exact version for reproducible environments:</p>
-<pre><code>npm install -g @aziron/atlas@0.1.55</code></pre>
+<pre><code>npm install -g @aziron/atlas@0.1.58</code></pre>
 <h3>Installing a Binary You Already Have</h3>
 <p>Offline, behind a TLS-intercepting proxy, or with a binary you built or verified yourself, point <code>ATLAS_BINARY</code> at it:</p>
 <pre><code>ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas</code></pre>
 <p><strong>Since 0.1.55</strong> postinstall honours it. It checks that the path exists, is a file, is executable, and that <code>atlas version</code> prints an Atlas version line within 30 seconds, then copies the binary into the package, replacing any earlier copy. It makes no request to the release host and never falls back to a download: an invalid path fails the install with a message that names the problem. A relative path resolves against the directory you ran <code>npm</code> from. <code>ATLAS_SKIP_DOWNLOAD=1</code> makes postinstall do nothing and takes precedence over <code>ATLAS_BINARY</code>. <code>checksums.txt</code> covers the release archives, not a binary you supply, so verify that binary yourself (<a href="https://github.com/aziron-ai/atlas/issues/151">#151</a>).</p>
 <h3>GitHub Packages alternative</h3>
-<p>Atlas is also published to GitHub Packages as <code>@aziron-ai/atlas</code>. Use this coordinate when organization CI already authenticates to GitHub Packages. Point the <code>@aziron-ai</code> scope at GitHub and use a token with <code>read:packages</code>:</p>
+<p>If your organization already authenticates to GitHub Packages, choose an available version of the legacy <code>@aziron-ai/atlas</code> package. For Atlas 0.1.58, use the <a href="https://www.npmjs.com/package/@aziron/atlas">public npm package</a>.</p>
+<p>For a version available on GitHub Packages, configure the scope and a token with <code>read:packages</code>:</p>
 <pre><code>npm config set @aziron-ai:registry https://npm.pkg.github.com
 npm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN
-npm install -g @aziron-ai/atlas
+npm install -g '@aziron-ai/atlas@&lt;available-version&gt;'
 atlas version</code></pre>
-<pre><code>npm install -g @aziron-ai/atlas@0.1.55</code></pre>
-<p>Both npm coordinates install the same wrapper and native Atlas binary for the current platform. If you do not need npm specifically, Homebrew is the simpler path on macOS and Linux.</p>
 <h2>Release Archives</h2>
 <p>Use a release archive when no package manager is available, on air-gapped hosts, or when you need to pin and checksum exact bytes. Choose the current version and platform from <a href="https://github.com/aziron-ai/atlas/releases/latest">GitHub Releases</a>:</p>
-<pre><code>VERSION=0.1.55
+<pre><code>VERSION=0.1.58
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET=&quot;atlas_${VERSION}_${OS}_${ARCH}.tar.gz&quot;
@@ -107,17 +108,12 @@ sudo install -m 0755 atlas /usr/local/bin/atlas
 atlas version</code></pre>
 <p>On Linux, replace the checksum command with <code>sha256sum -c -</code> when available.</p>
 <h3>Windows</h3>
-<p>Each release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
+<p>The current release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
 <h2>Native Linux Packages</h2>
-<p>Use native packages when your fleet is managed through a distribution package manager. Each release includes <code>.deb</code>, <code>.rpm</code>, and <code>.apk</code> packages for amd64 and arm64. Download the matching package from the release page, then install:</p>
-<pre><code># Debian or Ubuntu
-sudo dpkg -i atlas_0.1.55_linux_amd64.deb
-
-# Fedora or RHEL
-sudo rpm -U atlas_0.1.55_linux_amd64.rpm
-
-# Alpine
-sudo apk add --allow-untrusted atlas_0.1.55_linux_amd64.apk</code></pre>
+<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.58, use Homebrew, public npm, or a release archive on Linux.</p>
+<h2>Updates</h2>
+<p>Homebrew and public npm installations enable managed updates by default. Use <code>atlas update status</code> to see your current version, installation channel, and update policy. Run <code>atlas update apply</code> to apply an available update, or <code>atlas update apply --yes</code> to confirm the upgrade in unattended scripts.</p>
+<p>For a one-time upgrade from an older installation, see <a href="../upgrade/">Upgrade and Uninstall</a>.</p>
 <h2>Post-Install: Assistant Bootstrap</h2>
 <p>Homebrew and npm installations run <code>atlas bootstrap</code> after install. Bootstrap registers Atlas as an MCP server and installs the atlas-first skill and CLAUDE.md directive for every detected assistant (Claude desktop and CLI, Codex, Copilot, Cursor, Gemini). It is idempotent — safe to run repeatedly and from a package post-install hook. Inspect the proposed changes at any time without writing anything:</p>
 <pre><code>atlas bootstrap --dry-run</code></pre>
@@ -166,7 +162,7 @@ atlas doctor --verify atlas</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.55 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.58 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

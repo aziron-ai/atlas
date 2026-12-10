@@ -179,9 +179,10 @@ Read more: [CLI reference](CLI-Reference).
    and HTTP API of `atlas serve`, and MCP for assistants (`atlas mcp`, or
    `atlas serve --mcp`).
 
-[Core concepts](Core-Concepts) explains snapshots, scope and output control;
-[Getting started](Getting-Started) takes you from install to the first
-answer.
+Install Atlas with Homebrew or npm using the [Installation guide](Installation).
+Then follow [Getting started](Getting-Started) to index your first repository.
+
+[Core concepts](Core-Concepts) explains snapshots, scope, and output control.
 
 ---
 *Canonical page with the interactive docs: https://atlas.aziro.com/#docs/tour*
