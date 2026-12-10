@@ -122,7 +122,12 @@ function mdToHtml(md) {
       i++;
       while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
       i++;
-      out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
+      // Keep npm version pins copyable through Cloudflare's email obfuscation.
+      const rendered = esc(code.join("\n")).replace(
+        /@aziron\/atlas@\d+\.\d+\.\d+(?:-[\w.-]+)?/g,
+        "<!--email_off-->$&<!--/email_off-->",
+      );
+      out.push(`<pre><code>${rendered}</code></pre>`);
       continue;
     }
     if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
