@@ -22,6 +22,11 @@ atlas index: done repo=inference-gateway mode=full files=307 symbols=11092 edges
 atlas index: timings build_symbols_edges=25539ms … go_types=25510ms lexical=795ms lexical_settle=132ms log_sites=9ms parse=115ms persist=438ms …`}</Command>
             <p>On a Go repository most of a cold index is Go type analysis (<code>go_types</code>); the parse itself took 115 ms here.</p>
           </ProseSection>
+          <ProseSection title="Indexing large repositories">
+            <p>Atlas 0.1.59 stops following C++ aliases when a chain loops back to a type it has already visited. For large SQLite saves it also limits memory use while inserting rows and rebuilding indexes. SQLite can write temporary sort files, so leave free space on the volume that holds your temporary directory.</p>
+            <p>Parsing the final file is only one step. Wait for the save to finish, then check the index in a fresh command. If an earlier save failed, rerun the index from the checkout root. Keep your existing <code>.atlas</code> directory.</p>
+            <Command>{"atlas index .\natlas status\natlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json"}</Command>
+          </ProseSection>
           <ProseSection title="What Index Output Reports">
             <p>Read the index output to confirm what actually happened rather than assuming. With <code>--progress</code> (on by default for human output), Atlas prints start, periodic progress, and completion statistics to stderr. A run reports a delta update when files changed, or a no-op when the stored snapshot already matches the workspace. For profiling an index run, <code>--cpuprofile PATH</code> and <code>--memprofile PATH</code> write runtime/pprof profiles.</p>
             <p><strong>Since 0.1.48, <code>atlas index --format json</code> also reports what the run did internally</strong>, so you can verify the fast paths engaged instead of inferring it from a stopwatch:</p>

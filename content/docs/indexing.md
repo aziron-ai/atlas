@@ -53,6 +53,23 @@ atlas index: timings build_symbols_edges=25539ms … go_types=25510ms lexical=79
 On a Go repository most of a cold index is Go type analysis (`go_types`); the
 parse itself took 115 ms here.
 
+## Indexing large repositories
+
+Atlas 0.1.59 stops following C++ aliases when a chain loops back to a type it
+has already visited. For large SQLite saves it also limits memory use while
+inserting rows and rebuilding indexes. SQLite can write temporary sort files,
+so leave free space on the volume that holds your temporary directory.
+
+Parsing the final file is only one step. Wait for the save to finish, then
+check the index in a fresh command. If an earlier save failed, rerun the index
+from the checkout root. Keep your existing `.atlas` directory.
+
+```sh
+atlas index .
+atlas status
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
+
 ## What Index Output Reports
 
 Read the index output to confirm what actually happened rather than assuming.

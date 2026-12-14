@@ -5,6 +5,16 @@ post-upgrade sequence — the binary and the on-disk data have separate version
 contracts, and skipping the sequence is the most common source of
 post-upgrade drift.
 
+## What changed in 0.1.59
+
+Atlas can return definitions or matching lines through a single `code_query`
+pipeline. Supply the checkout root so a linked worktree can answer from its
+own edits. Large indexes also handle cyclic C++ aliases and use disk space for
+SQLite sorts.
+
+After upgrading, start a new assistant session to load the updated tools. If
+you need to review client permissions, run `atlas bootstrap --review`.
+
 ## Upgrade per Channel
 
 Use the same channel you installed from. See [Installation](installation).
@@ -50,7 +60,7 @@ atlas version
 
 If you use GitHub Packages, choose an available version of the legacy
 `@aziron-ai/atlas` package with the existing registry authentication. For
-Atlas 0.1.58, use public npm.
+Atlas 0.1.59, use public npm.
 
 For an archive installation, download the matching archive from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), verify

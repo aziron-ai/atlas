@@ -6,6 +6,24 @@ code graph. This page covers automatic setup, repository-pinned setup, git
 hooks, verification, and removal. For what the tools return once connected,
 see [MCP Tools](mcp).
 
+## Review assistant permissions
+
+Run this command in an interactive terminal after installation or when setting
+up a new client.
+
+```sh
+atlas bootstrap --review
+```
+
+In Codex, enter `/hooks` and review the Atlas commands before trusting them.
+In Claude Desktop, open **Settings → Plugins → Atlas → Permissions**. Choose
+**Always allow** for the read-only tools you trust, such as **Code query**.
+Keep write and delete tools on **Needs approval** if you want to review each
+change.
+
+Each client saves its own choices. Restart the client or open a fresh session
+if it still shows an older tool list.
+
 ## Automatic Setup with Bootstrap
 
 Use bootstrap when you want every detected assistant provisioned in one pass.
@@ -27,7 +45,7 @@ would write ~/.claude/skills/atlas/SKILL.md
 would write ~/.claude/skills/atlas-sre-triage/SKILL.md
   skill atlas-sre-triage (claude)
 would write ~/Library/Application Support/Claude/claude_desktop_config.json
-  mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
+  mcpServers.Atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.cursor/mcp.json
   mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.gemini/settings.json

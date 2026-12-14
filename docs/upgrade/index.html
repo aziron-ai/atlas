@@ -67,6 +67,9 @@
     <article>
 <h1>Upgrade and Uninstall</h1>
 <p>Upgrade the binary through the channel you installed with, then run the post-upgrade sequence — the binary and the on-disk data have separate version contracts, and skipping the sequence is the most common source of post-upgrade drift.</p>
+<h2>What changed in 0.1.59</h2>
+<p>Atlas can return definitions or matching lines through a single <code>code_query</code> pipeline. Supply the checkout root so a linked worktree can answer from its own edits. Large indexes also handle cyclic C++ aliases and use disk space for SQLite sorts.</p>
+<p>After upgrading, start a new assistant session to load the updated tools. If you need to review client permissions, run <code>atlas bootstrap --review</code>.</p>
 <h2>Upgrade per Channel</h2>
 <p>Use the same channel you installed from. See <a href="../installation/">Installation</a>.</p>
 <h3>Homebrew and Public npm</h3>
@@ -85,7 +88,7 @@ atlas version</code></pre>
 <pre><code>npm install -g @aziron/atlas@latest
 atlas version</code></pre>
 <h3>Other Installations</h3>
-<p>If you use GitHub Packages, choose an available version of the legacy <code>@aziron-ai/atlas</code> package with the existing registry authentication. For Atlas 0.1.58, use public npm.</p>
+<p>If you use GitHub Packages, choose an available version of the legacy <code>@aziron-ai/atlas</code> package with the existing registry authentication. For Atlas 0.1.59, use public npm.</p>
 <p>For an archive installation, download the matching archive from <a href="https://github.com/aziron-ai/atlas/releases/latest">GitHub Releases</a>, verify its checksum, replace the installed binary, and run <code>atlas version</code>. For releases that include native Linux packages, use your distribution's package manager with the matching asset.</p>
 <h2>What's New in 0.1.55</h2>
 <p>Atlas 0.1.55 is a correctness and trust release. A dirty working tree gets a snapshot of its own, every repo-scoped answer says how fresh it is, <code>code_query</code> refuses rather than cite code that does not carry the question, and qualified, case-exact and cross-file names resolve the same way on every surface. There is no schema change. Each item links to its public issue, where the before-and-after evidence is posted.</p>
@@ -183,7 +186,7 @@ sudo rm /usr/local/bin/atlas                  # manual binary</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.58 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.59 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

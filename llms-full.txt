@@ -5,7 +5,7 @@
 > context queries (definition, callers, callees, imports, routes) in
 > single-digit milliseconds and tens of tokens. Benchmark (Benchmark &amp; field comparison — refreshed at fc3b875 (2026-08-05, shipped in v0.1.51)):
 > 3.17× fewer answer tokens than the graph tool, pooled over 7 repositories,
-> at caller-F1 0.865 vs 0.541. Version 0.1.58.
+> at caller-F1 0.865 vs 0.541. Version 0.1.59.
 >
 > This file inlines the complete consumer documentation. Canonical HTML pages
 > live at https://atlas.aziro.com/docs/<slug>/ ; the interactive site is at https://atlas.aziro.com/.
@@ -33,6 +33,16 @@ HTTP API and AI assistants over MCP, so a person and an assistant read the
 same facts. This page shows each area in one frame and links to its guide.
 Every screenshot is from Atlas running on the public Go project
 inference-gateway.
+
+## Try a definition query
+
+Run this example from the root of an indexed repository. You get a short list
+of definitions with file and line locations. An assistant can request the same
+fields through `code_query`.
+
+```sh
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
 
 ## Command Center
 
@@ -447,7 +457,7 @@ atlas version
 Pin an exact version for reproducible environments:
 
 ```sh
-npm install -g @aziron/atlas@0.1.58
+npm install -g @aziron/atlas@0.1.59
 ```
 
 ### Installing a Binary You Already Have
@@ -473,7 +483,7 @@ supply, so verify that binary yourself
 ### GitHub Packages alternative
 
 If your organization already authenticates to GitHub Packages, choose an
-available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.58,
+available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.59,
 use the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
 
 For a version available on GitHub Packages, configure the scope and a token
@@ -494,7 +504,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.58
+VERSION=0.1.59
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -520,7 +530,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.58, use Homebrew,
+distribution's package manager to install it. For Atlas 0.1.59, use Homebrew,
 public npm, or a release archive on Linux.
 
 ## Updates
@@ -554,6 +564,24 @@ ATLAS_SKIP_BOOTSTRAP=1 npm install -g @aziron/atlas
 
 Archive and Linux-package installs do not configure assistants automatically;
 run `atlas bootstrap` yourself when you want them connected.
+
+## Review assistant permissions
+
+Run this command in an interactive terminal after installation or when setting
+up a new client.
+
+```sh
+atlas bootstrap --review
+```
+
+In Codex, enter `/hooks` and review the Atlas commands before trusting them.
+In Claude Desktop, open **Settings → Plugins → Atlas → Permissions**. Choose
+**Always allow** for the read-only tools you trust, such as **Code query**.
+Keep write and delete tools on **Needs approval** if you want to review each
+change.
+
+Each client saves its own choices. Restart the client or open a fresh session
+if it still shows an older tool list.
 
 ## PATH Note
 
@@ -3288,6 +3316,24 @@ code graph. This page covers automatic setup, repository-pinned setup, git
 hooks, verification, and removal. For what the tools return once connected,
 see [MCP Tools](mcp).
 
+## Review assistant permissions
+
+Run this command in an interactive terminal after installation or when setting
+up a new client.
+
+```sh
+atlas bootstrap --review
+```
+
+In Codex, enter `/hooks` and review the Atlas commands before trusting them.
+In Claude Desktop, open **Settings → Plugins → Atlas → Permissions**. Choose
+**Always allow** for the read-only tools you trust, such as **Code query**.
+Keep write and delete tools on **Needs approval** if you want to review each
+change.
+
+Each client saves its own choices. Restart the client or open a fresh session
+if it still shows an older tool list.
+
 ## Automatic Setup with Bootstrap
 
 Use bootstrap when you want every detected assistant provisioned in one pass.
@@ -3309,7 +3355,7 @@ would write ~/.claude/skills/atlas/SKILL.md
 would write ~/.claude/skills/atlas-sre-triage/SKILL.md
   skill atlas-sre-triage (claude)
 would write ~/Library/Application Support/Claude/claude_desktop_config.json
-  mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
+  mcpServers.Atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.cursor/mcp.json
   mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.gemini/settings.json
@@ -3522,11 +3568,35 @@ By default the MCP process also watches the repository to keep the graph
 fresh (`--watch=false` or `ATLAS_NO_WATCH=1` to disable; `--watch-path` to
 watch a different path).
 
+## Use a query pipeline
+
+Pass this object as the arguments to `code_query` in Atlas 0.1.59. Replace the
+workspace with the absolute root of the current checkout. For linked Git
+worktrees, use the worktree you are editing.
+
+```json
+{
+  "workspace": "/absolute/path/to/checkout",
+  "allow_lazy_index": true,
+  "query": "symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5"
+}
+```
+
+Use `select name, definition` for source definitions and `text regex
+"CreateOrder" | limit 10` for matching lines. A matching line can be a call
+site or a comment. Set `allow_lazy_index` to true when Atlas may start an
+index for an eligible workspace. If the response says `indexing`, wait for
+indexing to finish and retry.
+
+Use `limit` and a short field list to keep results focused. If a client cached
+the old schema, reconnect the server and check that `query` appears in the
+tool inputs.
+
 ## Tool Selection
 
 | Tool | Use it for |
 | --- | --- |
-| `code_query` | Natural-language questions about a repository |
+| `code_query` | Query pipelines, definitions, text matches and repository questions |
 | `search` | Focused lexical or semantic discovery |
 | `symbol` | Definitions, snippets, callers, callees, refs, and coverage |
 | `graph` | Paths or neighborhoods between symbols |
@@ -3614,7 +3684,6 @@ answer is backed by an index at all.
 | `indexing` | An index was started or is still running |
 | `no_index` | No usable index exists for the workspace |
 | `insufficient` | The index could not support a cited answer — nothing citeable is indexed, or (since 0.1.55, with `require_citations`) the retrieved code does not carry what the question names: `reason: citations_below_relevance_floor` |
-| `budget_exceeded` | Strict output budget was too small |
 | `workspace_required` | Repository scope was not declared |
 | `workspace_not_indexed` | The workspace has no index this server can use; retry `code_query` with `allow_lazy_index=true`, or re-call with one of `repos[]` |
 | `ambiguous_repo` | Several repositories match; re-call with one of `candidates[]` as `repo_id` |
@@ -3637,10 +3706,7 @@ that floor it refuses:
 
 On a grounded answer, a keyword-only citation that matched only generic words
 moves to `low_confidence_hits`; graph evidence is never pruned. An answer the
-floor did not touch is unchanged. With `require_citations`, trimming to
-`max_tokens` never removes the last citation: a budget that cannot hold one is refused with
-`budget_exceeded`, and the message names the budget that would fit
-([#160](https://github.com/aziron-ai/atlas/issues/160)).
+floor did not touch is unchanged.
 
 **Evidence inside large functions.** The index keeps a bounded window of each
 body. When a cited symbol is longer than that window, `code_query` and
@@ -3685,9 +3751,7 @@ of trimming after the fact:
   the HTTP API ([#146](https://github.com/aziron-ai/atlas/issues/146)).
 - Use `format=plain` for compact line-oriented output when the client does not
   need structured JSON.
-- Set `max_tokens` to bound a `code_query` answer; an answer trimmed to fit is
-  marked `truncated:true`. Strict budget mode refuses an oversized answer and
-  returns `budget_exceeded` instead.
+- Use the pipeline’s `limit` clause to cap the number of rows.
 
 ## Transport Security
 
@@ -3714,6 +3778,22 @@ Every Atlas capability is a subcommand of the single `atlas` binary. This page
 is the complete map: global flags first, then each command grouped by task,
 with worked examples. For narrative guides, start with
 [Getting Started](getting-started) and [Indexing and Reindexing](indexing).
+
+## Query definitions and matching lines
+
+From an indexed checkout, request the fields you need. This query returns up
+to five function or method definitions with source locations.
+
+```sh
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
+
+To find occurrences, use a text query. Replace `CreateOrder` with a name in
+your project. Each matching row includes `path`, `line` and `text`.
+
+```sh
+atlas code-query --query 'text regex "CreateOrder" | limit 10' --json
+```
 
 ## Global Flags
 
@@ -4076,6 +4156,23 @@ atlas index: timings build_symbols_edges=25539ms … go_types=25510ms lexical=79
 
 On a Go repository most of a cold index is Go type analysis (`go_types`); the
 parse itself took 115 ms here.
+
+## Indexing large repositories
+
+Atlas 0.1.59 stops following C++ aliases when a chain loops back to a type it
+has already visited. For large SQLite saves it also limits memory use while
+inserting rows and rebuilding indexes. SQLite can write temporary sort files,
+so leave free space on the volume that holds your temporary directory.
+
+Parsing the final file is only one step. Wait for the save to finish, then
+check the index in a fresh command. If an earlier save failed, rerun the index
+from the checkout root. Keep your existing `.atlas` directory.
+
+```sh
+atlas index .
+atlas status
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
 
 ## What Index Output Reports
 
@@ -5385,6 +5482,16 @@ post-upgrade sequence — the binary and the on-disk data have separate version
 contracts, and skipping the sequence is the most common source of
 post-upgrade drift.
 
+## What changed in 0.1.59
+
+Atlas can return definitions or matching lines through a single `code_query`
+pipeline. Supply the checkout root so a linked worktree can answer from its
+own edits. Large indexes also handle cyclic C++ aliases and use disk space for
+SQLite sorts.
+
+After upgrading, start a new assistant session to load the updated tools. If
+you need to review client permissions, run `atlas bootstrap --review`.
+
 ## Upgrade per Channel
 
 Use the same channel you installed from. See [Installation](installation).
@@ -5430,7 +5537,7 @@ atlas version
 
 If you use GitHub Packages, choose an available version of the legacy
 `@aziron-ai/atlas` package with the existing registry authentication. For
-Atlas 0.1.58, use public npm.
+Atlas 0.1.59, use public npm.
 
 For an archive installation, download the matching archive from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), verify

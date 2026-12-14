@@ -1200,6 +1200,12 @@ function DocsPage({ slug, data }) {
             <Command>{`ATLAS_SKIP_BOOTSTRAP=1 npm install -g @aziron/atlas`}</Command>
             <p>When you install from an archive, run <code>atlas bootstrap</code> to connect your assistants.</p>
           </ProseSection>
+          <ProseSection title="Review assistant permissions">
+            <p>Run this command in an interactive terminal after installation or when setting up a new client.</p>
+            <Command>{"atlas bootstrap --review"}</Command>
+            <p>In Codex, enter <code>/hooks</code> and review the Atlas commands before trusting them. In Claude Desktop, open <strong>Settings → Plugins → Atlas → Permissions</strong>. Choose <strong>Always allow</strong> for the read-only tools you trust, such as <strong>Code query</strong>. Keep write and delete tools on <strong>Needs approval</strong> if you want to review each change.</p>
+            <p>Each client saves its own choices. Restart the client or open a fresh session if it still shows an older tool list.</p>
+          </ProseSection>
           <ProseSection title="PATH Note">
             <p>Assistants resolve <code>atlas</code> from the login shell’s <code>PATH</code>. Homebrew links the executable into its bin directory. For npm, make sure the global bin directory is on <code>PATH</code>. The archive example installs into <code>/usr/local/bin</code>.</p>
           </ProseSection>
@@ -1278,6 +1284,12 @@ function DocsPage({ slug, data }) {
       return (
         <>
           <p className="docs-lead">Every Atlas capability is a subcommand of the single <code>atlas</code> binary. This page is the complete map: global flags first, then each command grouped by task, with worked examples. For narrative guides, start with <a className="text-link" href="#docs/getting-started">Getting Started</a> and <a className="text-link" href="#docs/indexing">Indexing and Reindexing</a>.</p>
+          <ProseSection title="Query definitions and matching lines">
+            <p>From an indexed checkout, request the fields you need. This query returns up to five function or method definitions with source locations.</p>
+            <Command>{"atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json"}</Command>
+            <p>To find occurrences, use a text query. Replace <code>CreateOrder</code> with a name in your project. Each matching row includes <code>path</code>, <code>line</code> and <code>text</code>.</p>
+            <Command>{"atlas code-query --query 'text regex \"CreateOrder\" | limit 10' --json"}</Command>
+          </ProseSection>
           <ProseSection title="Global Flags">
             <p>These flags apply to every command and control which database answers, which repo is in scope, and how output is shaped.</p>
             <div className="docs-table-wrap"><table><thead><tr><th>Flag</th><th>Purpose</th></tr></thead><tbody>
@@ -1446,9 +1458,15 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
             <Command>{`atlas serve --mcp`}</Command>
             <p><code>atlas mcp</code> can also serve HTTP directly with <code>--http 127.0.0.1:8765</code> (Streamable HTTP) or <code>--sse 127.0.0.1:8766</code> (legacy HTTP+SSE); set <code>ATLAS_API_TOKEN</code> to require <code>Authorization: Bearer</code> on either. With <code>--supervise</code>, Atlas runs as the supervised warm MCP gateway: it uses the workspace database, starts a background watch, and serves <code>code_query</code> first. By default the MCP process also watches the repository to keep the graph fresh (<code>--watch=false</code> or <code>ATLAS_NO_WATCH=1</code> to disable; <code>--watch-path</code> to watch a different path).</p>
           </ProseSection>
+          <ProseSection title="Use a query pipeline">
+            <p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.59. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
+            <Command label="MCP arguments">{"{\n  \"workspace\": \"/absolute/path/to/checkout\",\n  \"allow_lazy_index\": true,\n  \"query\": \"symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5\"\n}"}</Command>
+            <p>Use <code>select name, definition</code> for source definitions and <code>text regex "CreateOrder" | limit 10</code> for matching lines. A matching line can be a call site or a comment. Set <code>allow_lazy_index</code> to true when Atlas may start an index for an eligible workspace. If the response says <code>indexing</code>, wait for indexing to finish and retry.</p>
+            <p>Use <code>limit</code> and a short field list to keep results focused. If a client cached the old schema, reconnect the server and check that <code>query</code> appears in the tool inputs.</p>
+          </ProseSection>
           <ProseSection title="Tool Selection">
             <div className="docs-table-wrap"><table><thead><tr><th>Tool</th><th>Use it for</th></tr></thead><tbody>
-              <tr><td><code>code_query</code></td><td>Natural-language questions about a repository</td></tr>
+              <tr><td><code>code_query</code></td><td>Query pipelines, definitions, text matches and repository questions</td></tr>
               <tr><td><code>search</code></td><td>Focused lexical or semantic discovery</td></tr>
               <tr><td><code>symbol</code></td><td>Definitions, snippets, callers, callees, refs, and coverage</td></tr>
               <tr><td><code>graph</code></td><td>Paths or neighborhoods between symbols</td></tr>
@@ -1497,7 +1515,6 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
               <tr><td><code>indexing</code></td><td>An index was started or is still running</td></tr>
               <tr><td><code>no_index</code></td><td>No usable index exists for the workspace</td></tr>
               <tr><td><code>insufficient</code></td><td>The index could not support a cited answer — nothing citeable is indexed, or (since 0.1.55, with <code>require_citations</code>) the retrieved code does not carry what the question names: <code>reason: citations_below_relevance_floor</code></td></tr>
-              <tr><td><code>budget_exceeded</code></td><td>Strict output budget was too small</td></tr>
               <tr><td><code>workspace_required</code></td><td>Repository scope was not declared</td></tr>
               <tr><td><code>workspace_not_indexed</code></td><td>The workspace has no index this server can use; retry <code>code_query</code> with <code>allow_lazy_index=true</code>, or re-call with one of <code>repos[]</code></td></tr>
               <tr><td><code>ambiguous_repo</code></td><td>Several repositories match; re-call with one of <code>candidates[]</code> as <code>repo_id</code></td></tr>
@@ -1511,7 +1528,7 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
               <tr><td><code>relevance</code></td><td>refused, or <code>ok</code> with pruned citations</td><td>the verdict (<code>below_floor</code> or <code>grounded</code>), what grounded it, the terms it looked for and matched, and how many citations it pruned</td></tr>
               <tr><td><code>low_confidence_hits</code></td><td>refused, or <code>ok</code> with pruned citations</td><td>up to 5 candidates with the words they matched — never citations, never evidence</td></tr>
             </tbody></table></div>
-            <p>On a grounded answer, a keyword-only citation that matched only generic words moves to <code>low_confidence_hits</code>; graph evidence is never pruned. An answer the floor did not touch is unchanged. With <code>require_citations</code>, trimming to <code>max_tokens</code> never removes the last citation: a budget that cannot hold one is refused with <code>budget_exceeded</code>, and the message names the budget that would fit (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/160" target="_blank" rel="noreferrer">#160</a>).</p>
+            <p>On a grounded answer, a keyword-only citation that matched only generic words moves to <code>low_confidence_hits</code>; graph evidence is never pruned. An answer the floor did not touch is unchanged.</p>
             <p><strong>Evidence inside large functions.</strong> The index keeps a bounded window of each body. When a cited symbol is longer than that window, <code>code_query</code> and <code>context</code> re-read the lines that match the question from the file — only when the file still has the indexed hash — and serve the signature, up to 4 windows and the closing line, with each skipped run marked <code>// ... elided N lines (La-Lb) ...</code>. <code>metadata.body_elision</code> records what was shown and elided, or why the file was not used (<code>source_changed</code>, <code>source_unavailable</code>, <code>source_too_large</code>, <code>budget_trimmed</code>, <code>focus_cap</code>); the citation keeps the symbol's real line range (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/156" target="_blank" rel="noreferrer">#156</a>).</p>
           </ProseSection>
           <ProseSection title="Freshness Fields">
@@ -1530,7 +1547,7 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
             <Bullets>
               <li>Use <code>detail=low</code> when you only need counts or minimal metadata; <code>medium</code> for names and signatures; <code>high</code> for repository-local evidence; <code>xhigh</code> only when broader cross-repo context is required. Since 0.1.55 the tool schema's <code>detail</code> enum lists every accepted spelling (<code>l</code>/<code>0</code>, <code>med</code>/<code>m</code>/<code>1</code>, <code>h</code>/<code>2</code>, <code>x</code>/<code>max</code>/<code>full</code>/<code>3</code>), and each means what it means on the CLI and the HTTP API (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/146" target="_blank" rel="noreferrer">#146</a>).</li>
               <li>Use <code>format=plain</code> for compact line-oriented output when the client does not need structured JSON.</li>
-              <li>Set <code>max_tokens</code> to bound a <code>code_query</code> answer; an answer trimmed to fit is marked <code>truncated:true</code>. Strict budget mode refuses an oversized answer and returns <code>budget_exceeded</code> instead.</li>
+              <li>Use the pipeline’s <code>limit</code> clause to cap the number of rows.</li>
             </Bullets>
           </ProseSection>
           <ProseSection title="Transport Security">
@@ -2149,6 +2166,10 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
               <tr><td><code>ATLAS_MMAP_SIZE</code> (changed)</td><td><code>512MiB</code> read (<code>256MiB</code> balanced, <code>64MiB</code> eco)</td><td>The read pool maps the tier's window, and the write handle maps the whole database when it fits that window and none of it otherwise</td></tr>
             </tbody></table></div>
             <p>The full catalogue, with types and liveness, is on <a className="text-link" href="#docs/configuration">Configuration</a>.</p>
+          </ProseSection>
+          <ProseSection title="What changed in 0.1.59">
+            <p>Atlas can return definitions or matching lines through a single <code>code_query</code> pipeline. Supply the checkout root so a linked worktree can answer from its own edits. Large indexes also handle cyclic C++ aliases and use disk space for SQLite sorts.</p>
+            <p>After upgrading, start a new assistant session to load the updated tools. If you need to review client permissions, run <code>atlas bootstrap --review</code>.</p>
           </ProseSection>
           <ProseSection title="Upgrade per Channel">
             <p>Use the same channel you installed from (see <a className="text-link" href="#docs/installation">Installation</a>).</p>

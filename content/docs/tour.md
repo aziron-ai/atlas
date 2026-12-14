@@ -9,6 +9,16 @@ same facts. This page shows each area in one frame and links to its guide.
 Every screenshot is from Atlas running on the public Go project
 inference-gateway.
 
+## Try a definition query
+
+Run this example from the root of an indexed repository. You get a short list
+of definitions with file and line locations. An assistant can request the same
+fields through `code_query`.
+
+```sh
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
+
 ## Command Center
 
 The dashboard opens on the **Command Center**: a summary of everything one

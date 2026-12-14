@@ -5,6 +5,22 @@ is the complete map: global flags first, then each command grouped by task,
 with worked examples. For narrative guides, start with
 [Getting Started](getting-started) and [Indexing and Reindexing](indexing).
 
+## Query definitions and matching lines
+
+From an indexed checkout, request the fields you need. This query returns up
+to five function or method definitions with source locations.
+
+```sh
+atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json
+```
+
+To find occurrences, use a text query. Replace `CreateOrder` with a name in
+your project. Each matching row includes `path`, `line` and `text`.
+
+```sh
+atlas code-query --query 'text regex "CreateOrder" | limit 10' --json
+```
+
 ## Global Flags
 
 These flags apply to every command and control which database answers, which

@@ -5,6 +5,12 @@ export default function Page() {
   return (
         <>
           <p className="docs-lead">Atlas registers its MCP server with Claude CLI, Claude Desktop, Codex, Cursor, Gemini, and GitHub Copilot, so any of these assistants can query your local code graph. This page covers automatic setup, repository-pinned setup, git hooks, verification, and removal. For what the tools return once connected, see <a className="text-link" href="#docs/mcp">MCP Tools</a>.</p>
+          <ProseSection title="Review assistant permissions">
+            <p>Run this command in an interactive terminal after installation or when setting up a new client.</p>
+            <Command>{"atlas bootstrap --review"}</Command>
+            <p>In Codex, enter <code>/hooks</code> and review the Atlas commands before trusting them. In Claude Desktop, open <strong>Settings → Plugins → Atlas → Permissions</strong>. Choose <strong>Always allow</strong> for the read-only tools you trust, such as <strong>Code query</strong>. Keep write and delete tools on <strong>Needs approval</strong> if you want to review each change.</p>
+            <p>Each client saves its own choices. Restart the client or open a fresh session if it still shows an older tool list.</p>
+          </ProseSection>
           <ProseSection title="Automatic Setup with Bootstrap">
             <p>Use bootstrap when you want every detected assistant provisioned in one pass. In managed environments, always preview first:</p>
             <Command>{`atlas bootstrap --dry-run`}</Command>
@@ -16,7 +22,7 @@ would write ~/.claude/skills/atlas/SKILL.md
 would write ~/.claude/skills/atlas-sre-triage/SKILL.md
   skill atlas-sre-triage (claude)
 would write ~/Library/Application Support/Claude/claude_desktop_config.json
-  mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
+  mcpServers.Atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.cursor/mcp.json
   mcpServers.atlas = {command: "/path/to/atlas", args: ["mcp", "--supervise", "--watch=false"]}
 would write ~/.gemini/settings.json

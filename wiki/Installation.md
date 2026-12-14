@@ -45,7 +45,7 @@ atlas version
 Pin an exact version for reproducible environments:
 
 ```sh
-npm install -g @aziron/atlas@0.1.58
+npm install -g @aziron/atlas@0.1.59
 ```
 
 ### Installing a Binary You Already Have
@@ -71,7 +71,7 @@ supply, so verify that binary yourself
 ### GitHub Packages alternative
 
 If your organization already authenticates to GitHub Packages, choose an
-available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.58,
+available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.59,
 use the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
 
 For a version available on GitHub Packages, configure the scope and a token
@@ -92,7 +92,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.58
+VERSION=0.1.59
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -118,7 +118,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.58, use Homebrew,
+distribution's package manager to install it. For Atlas 0.1.59, use Homebrew,
 public npm, or a release archive on Linux.
 
 ## Updates
@@ -152,6 +152,24 @@ ATLAS_SKIP_BOOTSTRAP=1 npm install -g @aziron/atlas
 
 Archive and Linux-package installs do not configure assistants automatically;
 run `atlas bootstrap` yourself when you want them connected.
+
+## Review assistant permissions
+
+Run this command in an interactive terminal after installation or when setting
+up a new client.
+
+```sh
+atlas bootstrap --review
+```
+
+In Codex, enter `/hooks` and review the Atlas commands before trusting them.
+In Claude Desktop, open **Settings → Plugins → Atlas → Permissions**. Choose
+**Always allow** for the read-only tools you trust, such as **Code query**.
+Keep write and delete tools on **Needs approval** if you want to review each
+change.
+
+Each client saves its own choices. Restart the client or open a fresh session
+if it still shows an older tool list.
 
 ## PATH Note
 

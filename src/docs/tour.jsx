@@ -6,6 +6,10 @@ export default function Page() {
     <>
       <p className="docs-lead">Atlas builds a local index of a repository — its symbols, the calls and references between them, the HTTP routes it serves and the history of each indexing pass — and answers questions about it exactly, with a file and line for every claim. The same index feeds a browser dashboard, a command line, an HTTP API and AI assistants over MCP, so a person and an assistant read the same facts. This page shows each area in one frame and links to its guide. Every screenshot is from Atlas running on the public Go project inference-gateway.</p>
 
+      <ProseSection title="Try a definition query">
+        <p>Run this example from the root of an indexed repository. You get a short list of definitions with file and line locations. An assistant can request the same fields through <code>code_query</code>.</p>
+        <Command>{"atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json"}</Command>
+      </ProseSection>
       <ProseSection title="Command Center">
         <p>The dashboard opens on the <strong>Command Center</strong>: a summary of everything one Atlas service holds. Tiles count recall savings, connected devices, skills, events per minute and the service's own latency; a row below shows each configured monitoring tool; a live feed on the right lists the newest events. Every number is read from the running service, and every tile opens the view that owns it. The navigation rail on the left reaches every other area.</p>
         <Figure src="assets/docs/tour/command-center.png" alt="The Command Center with KPI tiles, the Observe row and the Live activity feed" caption="The Command Center." />

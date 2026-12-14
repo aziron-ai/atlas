@@ -67,6 +67,11 @@
     <article>
 <h1>CLI Reference</h1>
 <p>Every Atlas capability is a subcommand of the single <code>atlas</code> binary. This page is the complete map: global flags first, then each command grouped by task, with worked examples. For narrative guides, start with <a href="../getting-started/">Getting Started</a> and <a href="../indexing/">Indexing and Reindexing</a>.</p>
+<h2>Query definitions and matching lines</h2>
+<p>From an indexed checkout, request the fields you need. This query returns up to five function or method definitions with source locations.</p>
+<pre><code>atlas code-query --query 'symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5' --json</code></pre>
+<p>To find occurrences, use a text query. Replace <code>CreateOrder</code> with a name in your project. Each matching row includes <code>path</code>, <code>line</code> and <code>text</code>.</p>
+<pre><code>atlas code-query --query 'text regex &quot;CreateOrder&quot; | limit 10' --json</code></pre>
 <h2>Global Flags</h2>
 <p>These flags apply to every command and control which database answers, which repo is in scope, and how output is shaped.</p>
 <table><thead><tr><th>Flag</th><th>Purpose</th></tr></thead><tbody><tr><td><code>--db</code></td><td>Storage DSN: <code>sqlite://PATH</code> or <code>postgres://...</code> (default <code>sqlite://./.atlas/atlas.db</code>).</td></tr><tr><td><code>--detail</code></td><td>Output depth: <code>low</code>, <code>medium</code>, <code>high</code>, or <code>xhigh</code> — how much graph context to return per item. Default <code>high</code> for every format; <code>xhigh</code> opts into cross-repo context. Retrieval ops (callers/refs/impact) floor at <code>high</code>.</td></tr><tr><td><code>--format</code></td><td>Output shape: <code>plain</code>, <code>json</code>, <code>compact</code>, or <code>ndjson</code> (<code>json</code> by default).</td></tr><tr><td><code>--json</code></td><td>Shorthand for <code>--format json</code>.</td></tr><tr><td><code>--read-only</code></td><td>Open the database read-only: no migration, no writes or checkpoints, no <code>telemetry.db</code> created beside it, and no <code>-wal</code>/<code>-shm</code> beside a quiescent store — artifact bytes hash identically after any query. Since 0.1.55 it follows a live writer: once a running Atlas has a WAL beside the store it reads it, and it refuses a store moved to another schema generation (<code>store_superseded</code>) (<a href="https://github.com/aziron-ai/atlas/issues/130">#130</a>). A missing database errors instead of being created.</td></tr><tr><td><code>--repo</code></td><td>Repo workspace: path, <code>org/name</code>, or repo_id. Defaults to the current directory; <code>'*'</code> means all repos on <code>search</code>/<code>semantic-search</code>.</td></tr><tr><td><code>--telemetry-db</code></td><td>Explicit path for the observability database — required if you want telemetry with <code>--read-only</code>. Default: <code>telemetry.db</code> beside the graph database.</td></tr><tr><td><code>--tenant</code></td><td>Tenant/org scope to isolate repos to (hosted multi-tenant; empty = all repos).</td></tr></tbody></table>
@@ -187,7 +192,7 @@ atlas repo rm owner/repository --yes</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.58 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.59 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

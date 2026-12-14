@@ -32,11 +32,35 @@ By default the MCP process also watches the repository to keep the graph
 fresh (`--watch=false` or `ATLAS_NO_WATCH=1` to disable; `--watch-path` to
 watch a different path).
 
+## Use a query pipeline
+
+Pass this object as the arguments to `code_query` in Atlas 0.1.59. Replace the
+workspace with the absolute root of the current checkout. For linked Git
+worktrees, use the worktree you are editing.
+
+```json
+{
+  "workspace": "/absolute/path/to/checkout",
+  "allow_lazy_index": true,
+  "query": "symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5"
+}
+```
+
+Use `select name, definition` for source definitions and `text regex
+"CreateOrder" | limit 10` for matching lines. A matching line can be a call
+site or a comment. Set `allow_lazy_index` to true when Atlas may start an
+index for an eligible workspace. If the response says `indexing`, wait for
+indexing to finish and retry.
+
+Use `limit` and a short field list to keep results focused. If a client cached
+the old schema, reconnect the server and check that `query` appears in the
+tool inputs.
+
 ## Tool Selection
 
 | Tool | Use it for |
 | --- | --- |
-| `code_query` | Natural-language questions about a repository |
+| `code_query` | Query pipelines, definitions, text matches and repository questions |
 | `search` | Focused lexical or semantic discovery |
 | `symbol` | Definitions, snippets, callers, callees, refs, and coverage |
 | `graph` | Paths or neighborhoods between symbols |
@@ -124,7 +148,6 @@ answer is backed by an index at all.
 | `indexing` | An index was started or is still running |
 | `no_index` | No usable index exists for the workspace |
 | `insufficient` | The index could not support a cited answer — nothing citeable is indexed, or (since 0.1.55, with `require_citations`) the retrieved code does not carry what the question names: `reason: citations_below_relevance_floor` |
-| `budget_exceeded` | Strict output budget was too small |
 | `workspace_required` | Repository scope was not declared |
 | `workspace_not_indexed` | The workspace has no index this server can use; retry `code_query` with `allow_lazy_index=true`, or re-call with one of `repos[]` |
 | `ambiguous_repo` | Several repositories match; re-call with one of `candidates[]` as `repo_id` |
@@ -147,10 +170,7 @@ that floor it refuses:
 
 On a grounded answer, a keyword-only citation that matched only generic words
 moves to `low_confidence_hits`; graph evidence is never pruned. An answer the
-floor did not touch is unchanged. With `require_citations`, trimming to
-`max_tokens` never removes the last citation: a budget that cannot hold one is refused with
-`budget_exceeded`, and the message names the budget that would fit
-([#160](https://github.com/aziron-ai/atlas/issues/160)).
+floor did not touch is unchanged.
 
 **Evidence inside large functions.** The index keeps a bounded window of each
 body. When a cited symbol is longer than that window, `code_query` and
@@ -195,9 +215,7 @@ of trimming after the fact:
   the HTTP API ([#146](https://github.com/aziron-ai/atlas/issues/146)).
 - Use `format=plain` for compact line-oriented output when the client does not
   need structured JSON.
-- Set `max_tokens` to bound a `code_query` answer; an answer trimmed to fit is
-  marked `truncated:true`. Strict budget mode refuses an oversized answer and
-  returns `budget_exceeded` instead.
+- Use the pipeline’s `limit` clause to cap the number of rows.
 
 ## Transport Security
 
