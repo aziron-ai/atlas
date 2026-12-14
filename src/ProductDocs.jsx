@@ -1160,6 +1160,8 @@ function DocsPage({ slug, data }) {
           <ProseSection title="Homebrew (macOS and Linux)">
             <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
             <Command>{`brew install --cask aziron-ai/atlas/atlas\natlas version`}</Command>
+            <p>If Homebrew reports an untrusted tap, review the <a className="text-link" href="https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb">Atlas cask</a> and its post-install commands. If you approve them, <a className="text-link" href="https://docs.brew.sh/Manpage">trust just this cask</a> and retry the install.</p>
+            <Command>{"brew trust --cask aziron-ai/atlas/atlas\nbrew install --cask aziron-ai/atlas/atlas"}</Command>
             <p>Homebrew names fully qualified casks as <code>&lt;owner&gt;/&lt;tap&gt;/&lt;cask&gt;</code>. The repository <code>aziron-ai/homebrew-atlas</code> becomes the tap <code>aziron-ai/atlas</code>; the cask and the installed executable are both named <code>atlas</code>.</p>
             <p>If you already tapped <code>aziron-ai/atlas</code>, use <code>brew install --cask atlas</code>. You can also add the tap and use the short command in two steps.</p>
             <Command>{`brew tap aziron-ai/atlas\nbrew install --cask atlas`}</Command>
@@ -1167,7 +1169,9 @@ function DocsPage({ slug, data }) {
           <ProseSection title="npm (public registry)">
             <p>Use npm when Atlas should install through an existing Node toolchain or CI pipeline. The public package needs no registry configuration or GitHub token:</p>
             <Command>{`npm install -g @aziron/atlas\natlas version`}</Command>
-            <p>Pin an exact version for reproducible environments:</p>
+            <p>To pin a version, check which release npm serves first. If it is behind the version you need, use a <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest">release archive</a> or wait for the registry to catch up.</p>
+            <Command>{"npm view @aziron/atlas version"}</Command>
+            <p>Once npm lists {RELEASE}, you can pin it for reproducible installs.</p>
             <Command>{`npm install -g @aziron/atlas@${RELEASE}`}</Command>
             <h3>Installing a Binary You Already Have</h3>
             <p>Offline, behind a TLS-intercepting proxy, or with a binary you built or verified yourself, point <code>ATLAS_BINARY</code> at it:</p>

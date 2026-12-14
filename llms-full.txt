@@ -434,6 +434,15 @@ brew install --cask aziron-ai/atlas/atlas
 atlas version
 ```
 
+If Homebrew reports an untrusted tap, review the [Atlas cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb)
+and its post-install commands. If you approve them, [trust just this cask](https://docs.brew.sh/Manpage)
+and retry the install.
+
+```sh
+brew trust --cask aziron-ai/atlas/atlas
+brew install --cask aziron-ai/atlas/atlas
+```
+
 Homebrew names fully qualified casks as `<owner>/<tap>/<cask>`. The repository
 `aziron-ai/homebrew-atlas` becomes the tap `aziron-ai/atlas`; the cask and the
 installed executable are both named `atlas`. Once you've added the tap, you can
@@ -454,7 +463,15 @@ npm install -g @aziron/atlas
 atlas version
 ```
 
-Pin an exact version for reproducible environments:
+To pin a version, check which release npm serves first. If it is behind
+the version you need, use the [release archive](https://github.com/aziron-ai/atlas/releases/latest)
+or wait for the registry to catch up.
+
+```sh
+npm view @aziron/atlas version
+```
+
+Once npm lists 0.1.59, you can pin it for reproducible installs.
 
 ```sh
 npm install -g @aziron/atlas@0.1.59

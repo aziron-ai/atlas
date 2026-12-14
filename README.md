@@ -17,9 +17,13 @@ Choose the package manager you use for developer tools.
 brew install --cask aziron-ai/atlas/atlas
 ```
 
+If Homebrew asks for trust, review the [cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb) and follow the [installation guide](https://atlas.aziro.com/docs/installation/).
+
 ```sh
 npm install -g @aziron/atlas
 ```
+
+Check `npm view @aziron/atlas version` for the npm release. You can also download the [0.1.59 archives and checksums](https://github.com/aziron-ai/atlas/releases/tag/v0.1.59).
 
 ## What changed in 0.1.59
 

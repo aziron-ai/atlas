@@ -72,6 +72,9 @@
 <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
 <pre><code>brew install --cask aziron-ai/atlas/atlas
 atlas version</code></pre>
+<p>If Homebrew reports an untrusted tap, review the <a href="https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb">Atlas cask</a> and its post-install commands. If you approve them, <a href="https://docs.brew.sh/Manpage">trust just this cask</a> and retry the install.</p>
+<pre><code>brew trust --cask aziron-ai/atlas/atlas
+brew install --cask aziron-ai/atlas/atlas</code></pre>
 <p>Homebrew names fully qualified casks as <code>&lt;owner&gt;/&lt;tap&gt;/&lt;cask&gt;</code>. The repository <code>aziron-ai/homebrew-atlas</code> becomes the tap <code>aziron-ai/atlas</code>; the cask and the installed executable are both named <code>atlas</code>. Once you've added the tap, you can use the short cask name:</p>
 <pre><code>brew tap aziron-ai/atlas
 brew install --cask atlas</code></pre>
@@ -79,7 +82,9 @@ brew install --cask atlas</code></pre>
 <p>Use npm when Atlas should install through an existing Node toolchain or CI pipeline. The public package needs no registry configuration or GitHub token:</p>
 <pre><code>npm install -g @aziron/atlas
 atlas version</code></pre>
-<p>Pin an exact version for reproducible environments:</p>
+<p>To pin a version, check which release npm serves first. If it is behind the version you need, use the <a href="https://github.com/aziron-ai/atlas/releases/latest">release archive</a> or wait for the registry to catch up.</p>
+<pre><code>npm view @aziron/atlas version</code></pre>
+<p>Once npm lists 0.1.59, you can pin it for reproducible installs.</p>
 <pre><code>npm install -g <!--email_off-->@aziron/atlas@0.1.59<!--/email_off--></code></pre>
 <h3>Installing a Binary You Already Have</h3>
 <p>Offline, behind a TLS-intercepting proxy, or with a binary you built or verified yourself, point <code>ATLAS_BINARY</code> at it:</p>
