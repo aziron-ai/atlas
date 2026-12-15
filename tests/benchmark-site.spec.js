@@ -123,6 +123,9 @@ test.describe("atlas product and documentation", () => {
     const page = await browser.newPage({javaScriptEnabled: false});
     try {
       await page.goto(baseURL + "docs/upgrade/#recover");
+      const recovery = page.locator("#recover");
+      await expect(recovery).toContainText(/npm install -g @aziron\/atlas@\d+\.\d+\.\d+/);
+      expect(fs.readFileSync(path.join(__dirname, "..", "docs", "upgrade", "index.html"), "utf8")).toMatch(/<!--email_off-->@aziron\/atlas@\d+\.\d+\.\d+<!--\/email_off-->/);
       await expect(page.locator("#recover-title")).toBeInViewport();
       await expect(page.locator(".ug-method:visible")).toHaveCount(4);
       await expect(page.locator("[data-copy]:visible")).toHaveCount(0);

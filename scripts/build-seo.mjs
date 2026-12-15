@@ -101,6 +101,13 @@ const rewriteHref = (href) => {
   return href;
 };
 
+// A version pin looks like an email address to Cloudflare. Preserve it even
+// when visitors copy the command with JavaScript disabled.
+const protectPackagePins = (text) => text.replace(
+  /@aziron\/atlas@\d+\.\d+\.\d+(?:-[\w.-]+)?/g,
+  "<!--email_off-->$&<!--/email_off-->",
+);
+
 // Inline markdown: operate on already HTML-escaped text (markers survive escaping).
 const inline = (t) =>
   esc(t)
@@ -123,11 +130,7 @@ function mdToHtml(md) {
       i++;
       while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
       i++;
-      // Keep npm version pins copyable through Cloudflare's email obfuscation.
-      const rendered = esc(code.join("\n")).replace(
-        /@aziron\/atlas@\d+\.\d+\.\d+(?:-[\w.-]+)?/g,
-        "<!--email_off-->$&<!--/email_off-->",
-      );
+      const rendered = protectPackagePins(esc(code.join("\n")));
       out.push(`<pre><code>${rendered}</code></pre>`);
       continue;
     }
@@ -569,7 +572,7 @@ const docPage = (doc, idx) => {
   const md = fs.readFileSync(path.join(repoRoot, "content", "docs", `${doc.slug}.md`), "utf8");
   const isUpgrade = doc.slug === "upgrade";
   const guideCSS = isUpgrade ? fs.readFileSync(path.join(repoRoot, "src/docs/upgrade.css"), "utf8") : "";
-  const bodyHtml = isUpgrade ? renderUpgrade(md, pkg.version) : mdToHtml(md);
+  const bodyHtml = isUpgrade ? protectPackagePins(renderUpgrade(md, pkg.version)) : mdToHtml(md);
   const guideScript = isUpgrade ? `<script>(${activateUpgrade.toString()})(document.querySelector("[data-guide]"));</script>` : "";
   const url = `${BASE}docs/${doc.slug}/`;
   const prev = idx > 0 ? DOCS[idx - 1] : null;
