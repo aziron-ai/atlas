@@ -22,6 +22,7 @@
 "use strict";
 
 import fs from "node:fs";
+import { renderUpgrade, activateUpgrade } from "../src/docs/upgrade-guide.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,7 +71,7 @@ const DOCS = [
   { slug: "service", title: "Dashboard and HTTP API", desc: "Run the local Atlas dashboard and the HTTP / MCP service." },
   { slug: "configuration", title: "Configuration", desc: "Configure Atlas limits, storage location, and runtime behavior." },
   { slug: "teams", title: "One Atlas for a Team", desc: "Shared service, tokens, identity, fleet connect and devices." },
-  { slug: "upgrade", title: "Upgrade and Uninstall", desc: "Update Atlas safely, or remove it and its local data." },
+  { slug: "upgrade", title: "Upgrade and recovery", desc: "Upgrade Atlas, verify your existing index, troubleshoot common problems and roll back safely." },
   { slug: "troubleshooting", title: "Troubleshooting", desc: "Diagnose stale, missing, or incomplete Atlas results." },
   { slug: "privacy", title: "Privacy and Data Handling", desc: "How Atlas stores repository intelligence locally and what stays on your machine." },
   { slug: "languages", title: "Supported Languages and Formats", desc: "Languages and formats Atlas indexes, with capability levels." },
@@ -566,7 +567,10 @@ const docsNav = DOCS.map((d) => `<a href="../${d.slug}/">${esc(d.title)}</a>`).j
 
 const docPage = (doc, idx) => {
   const md = fs.readFileSync(path.join(repoRoot, "content", "docs", `${doc.slug}.md`), "utf8");
-  const bodyHtml = mdToHtml(md);
+  const isUpgrade = doc.slug === "upgrade";
+  const guideCSS = isUpgrade ? fs.readFileSync(path.join(repoRoot, "src/docs/upgrade.css"), "utf8") : "";
+  const bodyHtml = isUpgrade ? renderUpgrade(md, pkg.version) : mdToHtml(md);
+  const guideScript = isUpgrade ? `<script>(${activateUpgrade.toString()})(document.querySelector("[data-guide]"));</script>` : "";
   const url = `${BASE}docs/${doc.slug}/`;
   const prev = idx > 0 ? DOCS[idx - 1] : null;
   const next = idx < DOCS.length - 1 ? DOCS[idx + 1] : null;
@@ -607,9 +611,9 @@ const docPage = (doc, idx) => {
   <meta name="twitter:description" content="${esc(doc.desc)}">
   <meta name="twitter:image" content="${BASE}assets/og.png">
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
-  <style>${DOC_CSS}</style>
+  <style>${DOC_CSS}${guideCSS}</style>
 </head>
-<body>
+<body${isUpgrade ? ' class="upgrade-page"' : ""}>
   <header class="site">
     <div class="row">
       <a class="brand" href="${BASE}"><img class="brand-logo" src="../../assets/atlas-mark.svg" alt="" width="29" height="24"><span class="brand-word">ATLAS</span></a>
@@ -619,7 +623,7 @@ const docPage = (doc, idx) => {
   </header>
   <main class="wrap">
     <article>
-${bodyHtml}
+${bodyHtml}${guideScript}
     </article>
     <nav class="prevnext">
       <span>${prev ? `<a href="../${prev.slug}/">← ${esc(prev.title)}</a>` : ""}</span>

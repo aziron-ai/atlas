@@ -4,7 +4,7 @@
   "description": "Atlas public documentation, user guides, wiki, and benchmark evidence.",
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i ./src/styles.css -o ./assets/styles.css --minify && esbuild ./src/App.jsx --bundle --format=iife --jsx=automatic --minify --outfile=./assets/app.js && node scripts/build-seo.mjs",
+    "build": "tailwindcss -i ./src/styles.css -o ./assets/styles.css --minify && esbuild ./src/App.jsx --bundle --loader:.md=text --loader:.css=text --format=iife --jsx=automatic --minify --outfile=./assets/app.js && node scripts/build-seo.mjs",
     "sync:release": "node scripts/sync-release.mjs",
     "validate:call-edges": "node scripts/call-edge-evidence-harness.mjs",
     "validate:graphify-support": "node scripts/graphify-support-harness.mjs",

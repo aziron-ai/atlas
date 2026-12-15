@@ -86,6 +86,53 @@ test.describe("atlas product and documentation", () => {
     }
   });
 
+  test("upgrade and recovery are consistent across both documentation views", async ({ page }) => {
+    let reference;
+    for (const target of ["docs/upgrade/", "#docs/upgrade"]) {
+      await page.goto(baseURL + target);
+      const guide = page.locator("[data-guide]");
+      await expect(guide.locator("h1")).toHaveText("Upgrade and recovery");
+      await expect(guide.locator(".ug-version")).toHaveText(`Atlas v${release}`);
+      await expect(guide.locator(".ug-note")).toContainText("Keep your existing index");
+      await expect(guide.locator(".ug-release").first()).toContainText(`v${release}`);
+      await expect(guide.locator("#index")).toContainText("atlas index . --reindex");
+      await expect(guide.locator("#recover")).toContainText("Never merge old and new index files");
+      const guideText = (await guide.textContent()).replace(/\s+/g, " ");
+      if (reference) expect(guideText).toEqual(reference);
+      reference = guideText;
+      for (const method of ["npm", "Homebrew", "Archive", "Atlas updater"]) {
+        const choice = guide.getByRole("button", {name: method, exact: true});
+        await choice.click();
+        await expect(choice).toHaveAttribute("aria-pressed", "true");
+        await expect(guide.locator(".ug-method:visible")).toHaveCount(1);
+        await expect(guide.locator(".ug-method:visible h4")).toHaveText(method);
+      }
+      const stale = guide.locator("details").filter({hasText:"A definition is stale"});
+      await stale.locator("summary").click();
+      await expect(stale.locator("pre")).toBeVisible();
+      await guide.getByRole("link", {name:"Recovery", exact:true}).click();
+      await expect(guide.locator("#recover-title")).toBeInViewport();
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 840 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
+  test("the static upgrade guide keeps every channel accessible without JavaScript", async ({ browser }) => {
+    const page = await browser.newPage({javaScriptEnabled: false});
+    try {
+      await page.goto(baseURL + "docs/upgrade/#recover");
+      await expect(page.locator("#recover-title")).toBeInViewport();
+      await expect(page.locator(".ug-method:visible")).toHaveCount(4);
+      await expect(page.locator("[data-copy]:visible")).toHaveCount(0);
+      await page.locator("summary").first().click();
+      await expect(page.locator("details[open]")).toHaveCount(1);
+    } finally {
+      await page.close();
+    }
+  });
+
   test("installation and assistant setup use current public coordinates", async ({ page }) => {
     await page.goto(`${baseURL}#docs/tour`, { waitUntil: "networkidle" });
     await page.getByTestId("docs-article").getByRole("link", { name: "Installation guide" }).click();

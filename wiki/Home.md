@@ -34,7 +34,7 @@ answers about symbols, callers, references, routes, and change impact.
 | Share one Atlas with a team | [One Atlas for a Team](One-Atlas-for-a-Team) |
 | Configure limits and behavior | [Configuration](Configuration) |
 | Diagnose stale or incomplete results | [Troubleshooting](Troubleshooting) |
-| Upgrade or remove Atlas | [Upgrade and Uninstall](Upgrade-and-Uninstall) |
+| Upgrade or remove Atlas | [Upgrade and recovery](Upgrade-and-Uninstall) |
 
 ## Product Principles
 

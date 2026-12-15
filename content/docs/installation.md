@@ -47,8 +47,7 @@ brew install --cask atlas
 
 ## npm (public registry)
 
-Use npm when Atlas should install through an existing Node toolchain or CI
-pipeline. The public package needs no registry configuration or GitHub token:
+Use Node.js 18 or later. The [public npm package](https://www.npmjs.com/package/@aziron/atlas) works without a GitHub token. For a global install, run these commands.
 
 ```sh
 npm install -g @aziron/atlas
@@ -69,41 +68,35 @@ To pin this release for reproducible installs, specify the version.
 npm install -g @aziron/atlas@0.1.60
 ```
 
-### Installing a Binary You Already Have
+### Install for one project
 
-Offline, behind a TLS-intercepting proxy, or with a binary you built or
-verified yourself, point `ATLAS_BINARY` at it:
+Run these commands in the project root. Use the local executable for the rest
+of the checks so another version on your path cannot take precedence.
+
+```sh
+npm install --save-dev @aziron/atlas@latest
+./node_modules/.bin/atlas version
+```
+
+On Windows, use `.\node_modules\.bin\atlas.cmd`. For an existing installation,
+[check and back up your index first](https://atlas.aziro.com/docs/upgrade/).
+
+### Use an existing download
+
+If you already have a trusted executable, verify its origin and checksum before
+you install it. Supply its full path to npm.
 
 ```sh
 ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas
 ```
 
-**Since 0.1.55** postinstall honours it. It checks that the path exists, is
-a file, is executable, and that `atlas version` prints an Atlas version line
-within 30 seconds, then copies the binary into the package, replacing any
-earlier copy. It makes no request to the release host and never falls back to
-a download: an invalid path fails the install with a message that names the
-problem. A relative path resolves against the directory you ran `npm` from.
-`ATLAS_SKIP_DOWNLOAD=1` makes postinstall do nothing and takes precedence over
-`ATLAS_BINARY`. `checksums.txt` covers the release archives, not a binary you
-supply, so verify that binary yourself
-([#151](https://github.com/aziron-ai/atlas/issues/151)).
+If the install fails, check the file's path, permissions and version. Clear any
+`ATLAS_SKIP_DOWNLOAD` setting before retrying this method.
 
 ### GitHub Packages alternative
 
-If your organization already authenticates to GitHub Packages, choose an
-available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.60,
-use the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
-
-For a version available on GitHub Packages, configure the scope and a token
-with `read:packages`:
-
-```sh
-npm config set @aziron-ai:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN
-npm install -g '@aziron-ai/atlas@<available-version>'
-atlas version
-```
+Some organizations use the older `@aziron-ai/atlas` package on GitHub Packages.
+For the current release, install `@aziron/atlas` from the public npm registry.
 
 ## Release Archives
 
@@ -149,8 +142,8 @@ Homebrew and public npm installations enable managed updates by default. Use
 update policy. Run `atlas update apply` to apply an available update, or
 `atlas update apply --yes` to confirm the upgrade in unattended scripts.
 
-For a one-time upgrade from an older installation, see
-[Upgrade and Uninstall](upgrade).
+For backup, verification and rollback instructions, see
+[Upgrade and recovery](upgrade).
 
 ## Post-Install: Assistant Bootstrap
 

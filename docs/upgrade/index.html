@@ -6,8 +6,8 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-21KT1YM26P"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-21KT1YM26P');</script>
   <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xs573jloed");</script>
-  <title>Upgrade and Uninstall — Atlas documentation</title>
-  <meta name="description" content="Update Atlas safely, or remove it and its local data.">
+  <title>Upgrade and recovery — Atlas documentation</title>
+  <meta name="description" content="Upgrade Atlas, verify your existing index, troubleshoot common problems and roll back safely.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="../../assets/atlas-mark.svg" type="image/svg+xml" sizes="any">
@@ -16,15 +16,15 @@
   <link rel="canonical" href="https://atlas.aziro.com/docs/upgrade/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Aziron Atlas">
-  <meta property="og:title" content="Upgrade and Uninstall — Atlas">
-  <meta property="og:description" content="Update Atlas safely, or remove it and its local data.">
+  <meta property="og:title" content="Upgrade and recovery — Atlas">
+  <meta property="og:description" content="Upgrade Atlas, verify your existing index, troubleshoot common problems and roll back safely.">
   <meta property="og:url" content="https://atlas.aziro.com/docs/upgrade/">
   <meta property="og:image" content="https://atlas.aziro.com/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Upgrade and Uninstall — Atlas">
-  <meta name="twitter:description" content="Update Atlas safely, or remove it and its local data.">
+  <meta name="twitter:title" content="Upgrade and recovery — Atlas">
+  <meta name="twitter:description" content="Upgrade Atlas, verify your existing index, troubleshoot common problems and roll back safely.">
   <meta name="twitter:image" content="https://atlas.aziro.com/assets/og.png">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Upgrade and Uninstall","description":"Update Atlas safely, or remove it and its local data.","url":"https://atlas.aziro.com/docs/upgrade/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Aziron Atlas","url":"https://atlas.aziro.com/"},"publisher":{"@type":"Organization","name":"Aziron","url":"https://github.com/aziron-ai"},"dateModified":"2026-10-29"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Atlas","item":"https://atlas.aziro.com/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://atlas.aziro.com/docs/"},{"@type":"ListItem","position":3,"name":"Upgrade and Uninstall","item":"https://atlas.aziro.com/docs/upgrade/"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Upgrade and recovery","description":"Upgrade Atlas, verify your existing index, troubleshoot common problems and roll back safely.","url":"https://atlas.aziro.com/docs/upgrade/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Aziron Atlas","url":"https://atlas.aziro.com/"},"publisher":{"@type":"Organization","name":"Aziron","url":"https://github.com/aziron-ai"},"dateModified":"2026-10-29"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Atlas","item":"https://atlas.aziro.com/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://atlas.aziro.com/docs/"},{"@type":"ListItem","position":3,"name":"Upgrade and recovery","item":"https://atlas.aziro.com/docs/upgrade/"}]}]</script>
   <style>
   :root { color-scheme:light; --bg:#f9fafb; --panel:#fff; --raised:#f3f5f7; --text:#0f172a; --muted:#475569; --line:#d8e0ea; --primary:#2563eb; --link:#0369a1; --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08); }
   * { box-sizing:border-box; }
@@ -53,110 +53,330 @@
   .doclist { display:flex; flex-wrap:wrap; gap:8px 16px; padding:14px 0; border-top:1px solid var(--line); margin-top:40px; font-size:14px; }
   .prevnext { display:flex; justify-content:space-between; gap:16px; margin-top:24px; font-size:14px; }
   footer.site { color:var(--muted); font-size:13px; border-top:1px solid var(--line); margin-top:40px; padding-top:16px; }
+/* The documentation site and the standalone page share the same guide. */
+body.upgrade-page { background:#fff; --line:#dfe5ef; --link:#1554c8; }
+.upgrade-page .wrap, .upgrade-page header.site .row, .ug-app {
+  max-width:1152px; padding-inline:32px; margin-inline:auto;
+}
+.upgrade-page header.site { z-index:10; box-shadow:none; }
+.upgrade-page header.site .row { flex-wrap:nowrap; gap:22px; }
+.upgrade-page nav.crumbs { font-size:.87rem; }
+.upgrade-page nav.crumbs a { text-decoration:none; }
+.upgrade-page nav.crumbs a:hover { text-decoration:underline; }
+.upgrade-page .open-app { color:var(--link); font-size:13px; font-weight:600; }
+.upgrade-page .open-app:hover { background:#f4f8ff; text-decoration:none; }
+.upgrade-page .doclist a, .upgrade-page .prevnext a { text-decoration:none; }
+.upgrade-page .doclist a:hover, .upgrade-page .prevnext a:hover { text-decoration:underline; }
+.ug-app { padding-block:20px 64px; }
+.ug-back { font-size:14px; font-weight:550; color:var(--primary); }
+.ug {
+  --ug-blue:#1854cc;
+  --ug-soft:#ebf3ff;
+  --ug-note:#f0faf7;
+  --ug-shield:#0e785e;
+  --ug-line:#c2e6db;
+  --ug-ink:var(--body-ink,#33435b);
+  --ug-bg:var(--surface,#fff);
+  color:var(--ug-ink);
+  font:16px/1.65 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+[data-theme=dark] .ug {
+  --ug-blue:#95baff; --ug-soft:#162847; --ug-note:#0a2528;
+  --ug-line:#16443f; --ug-shield:#6adbc1;
+}
+.ug [hidden] { display:none!important; }
+.ug :is(h1,h2,h3,h4) {
+  font-size:18px; letter-spacing:-.02em; color:var(--text);
+  padding:0; margin:0; border:0; font-family:inherit; font-weight:700; line-height:1.35;
+}
+.ug p { margin:9px 0 0; }
+.ug strong { font-weight:650; color:var(--text); }
+.ug a { color:var(--ug-blue); text-decoration:underline; text-underline-offset:3px; }
+.ug a:hover { text-decoration-thickness:2px; }
+.ug button { cursor:pointer; font:inherit; color:inherit; }
+.ug :focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+.ug svg { flex-shrink:0; }
+.ug-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  border-bottom:1px solid var(--line); padding:44px 0 39px;
+}
+.ug .ug-map {
+  position:absolute; inset:0 0 0 auto; z-index:-1; width:39%; height:100%;
+  color:#508bf3; mask-image:linear-gradient(to right,transparent,#000 34% 92%,transparent);
+}
+.ug .ug-version, .ug .ug-release small {
+  display:inline-flex; align-items:center; gap:5px; border-radius:6px;
+  background:var(--ug-soft); color:var(--ug-blue); padding:4px 10px;
+  text-decoration:none; font-size:13px; font-weight:650; line-height:1.5; letter-spacing:.01em;
+}
+.ug .ug-version:hover { text-decoration:underline; }
+.ug-version svg { width:14px; height:14px; }
+.ug .ug-hero h1 { font-size:clamp(32px,4.2vw,46px); letter-spacing:-.033em; margin:12px 0; line-height:1.1; }
+.ug-hero p { font-size:18px; line-height:1.5; max-width:65%; color:var(--muted); }
+.ug-layout { display:grid; grid-template-columns:222px minmax(0,1fr); gap:clamp(32px,6vw,84px); margin-top:36px; }
+.ug-menu, .ug-content { min-width:0; }
+.ug-content { max-width:760px; }
+.ug-nav { position:sticky; top:99px; display:grid; gap:4px; }
+.ug-nav span { padding:0 14px 8px; color:var(--muted); font-size:12px; font-weight:650; letter-spacing:.09em; text-transform:uppercase; }
+.ug .ug-nav a {
+  display:flex; align-items:center; padding:10px 14px; gap:12px;
+  font-size:15px; line-height:1.5; font-weight:520; border-radius:8px;
+  color:var(--muted); text-decoration:none;
+}
+.ug .ug-nav a:hover { background:var(--bg2,#f6f8fa); color:var(--text); }
+.ug .ug-nav a[aria-current] { color:var(--ug-blue); background:var(--ug-soft); font-weight:650; }
+.ug-note {
+  display:flex; align-items:flex-start; gap:12px; background:var(--ug-note);
+  border:1px solid var(--ug-line); border-radius:10px; padding:15px 19px;
+  font-size:15px; line-height:1.65;
+}
+.ug-note svg { width:21px; height:21px; margin-top:2px; color:var(--ug-shield); }
+.ug-note strong { color:var(--ug-shield); }
+.ug-section { padding:44px 0 0; margin-top:44px; border-top:1px solid var(--line); scroll-margin-top:78px; }
+.ug-section:first-of-type { border:0; margin-top:0; padding-top:33px; }
+.ug .ug-section h2 { display:flex; align-items:center; gap:13px; font-size:28px; line-height:1.25; letter-spacing:-.032em; }
+.ug-section h2 svg { color:var(--ug-blue); width:26px; height:26px; }
+.ug .ug-section h3 { font-size:19px; }
+.ug .ug-section h4 { margin:20px 0 0; font-size:16px; }
+.ug .ug-step { position:relative; padding:0 0 32px 46px; }
+.ug .ug-step:last-child { padding-bottom:0; }
+.ug .ug-section h2 + .ug-step { margin-top:26px; }
+.ug-step:not(:last-child)::before {
+  content:""; position:absolute; top:35px; left:14px; bottom:6px; width:1px; background:var(--line);
+}
+.ug-count {
+  display:grid; place-items:center; position:absolute; top:-2px; left:0;
+  width:30px; height:30px; border-radius:100%; font-size:14px; font-weight:650;
+  font-variant-numeric:tabular-nums; background:var(--ug-soft); color:var(--ug-blue);
+}
+.ug code {
+  color:var(--text); font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--bg2,#f0f4f9); border:0; border-radius:4px; padding:.12em .29em;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.ug .ug-code {
+  position:relative; border-radius:10px; overflow:hidden; color:#ecf3ff;
+  background:#14223b; margin:15px 0; text-align:left;
+}
+.ug .ug-code pre {
+  margin:0; padding:16px 100px 16px 19px; color:inherit;
+  border:0; white-space:pre-wrap; background:none; box-shadow:none; font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.ug .ug-code:last-child { margin-bottom:0; }
+.ug pre code { font:inherit; color:inherit; padding:0; border:0; background:none; }
+.ug-code button {
+  display:flex; align-items:center; gap:6px; position:absolute; top:12px; right:12px;
+  border:1px solid #495774; padding:6px 9px; border-radius:6px; background:#233450;
+}
+.ug .ug-code button { color:#e7efff; font-size:12px; font-weight:540; }
+.ug-code button:hover { background:#334c74; }
+.ug-code button svg { width:14px; height:14px; }
+.ug-selector {
+  display:flex; flex-wrap:wrap; gap:4px; width:fit-content; margin:18px 0 15px;
+  padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--bg2,#f4f6fa);
+}
+.ug .ug-selector button { border:0; padding:8px 15px; border-radius:6px; font-size:14px; font-weight:600; line-height:1.4; background:transparent; }
+.ug .ug-selector button:hover { color:var(--ug-blue); }
+.ug .ug-selector button[aria-pressed=true] { color:#fff; background:#215cdb; }
+.ug-ready .ug-method h4 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+.ug-rule, .ug-release { display:grid; grid-template-columns:27% 1fr; gap:0 24px; padding:20px 0; border-bottom:1px solid var(--line); }
+.ug-rule:last-child, .ug-release:last-child { border-bottom:0; padding-bottom:0; }
+.ug-rule:first-of-type, .ug-release:first-of-type { margin-top:7px; }
+.ug .ug-rule h3, .ug .ug-release h3 { font-size:16px; line-height:1.55; font-weight:650; }
+.ug .ug-release small { display:block; width:fit-content; font-size:11px; margin-top:6px; padding:2px 7px; }
+.ug .ug-rule p, .ug .ug-release p { margin:0; grid-column:2; }
+.ug details { border-bottom:1px solid var(--line); }
+.ug details:first-of-type { margin-top:20px; border-top:1px solid var(--line); }
+.ug summary {
+  display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 5px 18px 0;
+  color:var(--text); font-weight:620; cursor:pointer; list-style:none; line-height:1.5;
+}
+.ug summary::-webkit-details-marker { display:none; }
+.ug summary svg, .ug summary:hover, .ug details[open] summary { color:var(--ug-blue); }
+.ug details[open] summary svg { transform:rotate(45deg); }
+.ug details > div { padding:0 32px 22px 0; }
+.ug details p:first-child { margin-top:0; }
+.ug-section > p:first-of-type { margin-top:15px; }
+@media (max-width:900px) {
+  .ug-layout { grid-template-columns:188px minmax(0,1fr); gap:24px; }
+  .ug .ug-nav a { font-size:14px; padding:10px; gap:9px; }
+  .ug .ug-map { width:35%; }
+  .ug-selector { display:grid; grid-template-columns:1fr 1fr; width:100%; }
+}
+@media (max-width:760px) {
+  .upgrade-page .wrap, .upgrade-page header.site .row, .ug-app { padding-inline:20px; }
+  .upgrade-page header.site .row { gap:12px; }
+  .upgrade-page .brand-word { font-size:12px; }
+  .upgrade-page .open-app { font-size:12px; padding:6px 9px; }
+  .upgrade-page nav.crumbs { font-size:0; }
+  .upgrade-page nav.crumbs a:last-child { font-size:14px; }
+  .ug { font-size:15px; }
+  .ug-hero { padding:28px 0 23px; }
+  .ug .ug-map { width:48%; height:80px; mask-image:linear-gradient(to bottom,#000,transparent); opacity:.84; }
+  .ug .ug-hero h1 { font-size:clamp(26px,7vw,34px); }
+  .ug-hero p { font-size:16px; max-width:none; }
+  .ug-layout { display:block; margin-top:12px; }
+  .ug-nav { position:static; grid-template-columns:repeat(3,1fr); margin-bottom:16px; gap:3px; }
+  .ug .ug-nav a { justify-content:center; padding:8px 2px; font-size:13px; gap:5px; }
+  .ug-nav span, .ug-nav svg { display:none; }
+  .ug-note { padding:13px; font-size:14px; gap:9px; }
+  .ug-section { scroll-margin-top:88px; margin-top:32px; padding-top:32px; }
+  .ug .ug-section h2 { font-size:23px; gap:10px; }
+  .ug-section h2 svg { width:22px; height:22px; }
+  .ug .ug-section h3 { font-size:17px; }
+  .ug .ug-step { padding-left:34px; }
+  .ug-count { width:24px; height:24px; top:0; font-size:12px; }
+  .ug-step:not(:last-child)::before { left:12px; top:30px; }
+  .ug .ug-code pre { font-size:12px; padding:14px 44px 14px 12px; }
+  .ug-code button { padding:6px; top:8px; right:8px; }
+  .ug-code button span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .ug-rule, .ug-release { display:block; padding:16px 0; }
+  .ug .ug-rule p, .ug .ug-release p { margin-top:6px; }
+  .ug .ug-release small { display:inline-block; margin:0 8px; }
+  .ug details > div { padding-right:0; }
+}
+@media (max-width:490px) {
+  .ug-nav { grid-template-columns:repeat(2,1fr); }
+  .ug .ug-nav a { justify-content:flex-start; padding:8px; gap:7px; }
+  .ug-nav svg { display:block; width:15px; }
+  .ug .ug-selector button { padding:9px 4px; font-size:13px; }
+}
+@media (max-width:369px) {
+  .upgrade-page nav.crumbs { display:none; }
+  .ug-nav svg { display:none; }
+}
+@media print {
+  .ug .ug-method[hidden] { display:block!important; }
+  .ug-ready .ug-method h4 { position:static; clip-path:none; width:auto; height:auto; }
+  .ug-menu, .ug .ug-code button, .ug-selector, .ug .ug-map, .upgrade-page header.site { display:none; }
+  .ug-layout { display:block; }
+  .ug .ug-code { color:black; background:white; border:1px solid #bbb; }
+  .ug details::details-content { content-visibility:visible; }
+}
 </style>
 </head>
-<body>
+<body class="upgrade-page">
   <header class="site">
     <div class="row">
       <a class="brand" href="https://atlas.aziro.com/"><img class="brand-logo" src="../../assets/atlas-mark.svg" alt="" width="29" height="24"><span class="brand-word">ATLAS</span></a>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://atlas.aziro.com/">Home</a> / <a href="https://atlas.aziro.com/docs/">Docs</a> / Upgrade and Uninstall</nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://atlas.aziro.com/">Home</a> / <a href="https://atlas.aziro.com/docs/">Docs</a> / Upgrade and recovery</nav>
       <a class="open-app" href="https://atlas.aziro.com/#docs/upgrade">Open interactive docs →</a>
     </div>
   </header>
   <main class="wrap">
     <article>
-<h1>Upgrade and Uninstall</h1>
-<p>Upgrade the binary through the channel you installed with, then run the post-upgrade sequence — the binary and the on-disk data have separate version contracts, and skipping the sequence is the most common source of post-upgrade drift.</p>
-<h2>What changed in 0.1.60</h2>
-<p>Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including recognized older copies. If the assistant opens a folder with several repositories, Atlas uses a clear checkout hint or lists the possible workspaces.</p>
-<p>Run <code>atlas bootstrap --review</code> after upgrading to refresh your integration and review permissions. Reconnect Atlas or restart the client to load the new server in open chats.</p>
-<p>After an edit, a definition may still reflect the previous version. Repeated edits in a linked worktree can also leave definitions stale. Check the current line with a text query or refresh the index in the intended checkout.</p>
-<h2>What changed in 0.1.59</h2>
-<p>Atlas can return definitions or matching lines through a single <code>code_query</code> pipeline. Supply the checkout root so a linked worktree can answer from its own edits. Large indexes also handle cyclic C++ aliases and use disk space for SQLite sorts.</p>
-<p>After upgrading, start a new assistant session to load the updated tools. If you need to review client permissions, run <code>atlas bootstrap --review</code>.</p>
-<h2>Upgrade per Channel</h2>
-<p>Use the same channel you installed from. See <a href="../installation/">Installation</a>.</p>
-<h3>Homebrew and Public npm</h3>
-<p>Atlas 0.1.58 adds explicit upgrades through <code>atlas update apply</code> for Homebrew and public npm. Managed upgrades are enabled by default. Atlas delegates them to the package manager that installed it. Check your version, installation channel, and update policy:</p>
-<pre><code>atlas update status</code></pre>
-<p>Apply an available update from the CLI. Use <code>--yes</code> for scripts that need to confirm the upgrade without a prompt:</p>
-<pre><code>atlas update apply
-# For unattended scripts
-atlas update apply --yes</code></pre>
-<p>If your older Atlas installation does not support managed apply, upgrade once through your package manager. For Homebrew, add the tap if needed:</p>
-<pre><code>brew tap aziron-ai/atlas
-brew update
-brew upgrade --cask atlas
-atlas version</code></pre>
-<p>For public npm:</p>
-<pre><code>npm install -g @aziron/atlas@latest
-atlas version</code></pre>
-<h3>Other Installations</h3>
-<p>If you use GitHub Packages, choose an available version of the legacy <code>@aziron-ai/atlas</code> package with the existing registry authentication. For Atlas 0.1.60, use public npm.</p>
-<p>For an archive installation, download the matching archive from <a href="https://github.com/aziron-ai/atlas/releases/latest">GitHub Releases</a>, verify its checksum, replace the installed binary, and run <code>atlas version</code>. For releases that include native Linux packages, use your distribution's package manager with the matching asset.</p>
-<h2>What's New in 0.1.55</h2>
-<p>Atlas 0.1.55 is a correctness and trust release. A dirty working tree gets a snapshot of its own, every repo-scoped answer says how fresh it is, <code>code_query</code> refuses rather than cite code that does not carry the question, and qualified, case-exact and cross-file names resolve the same way on every surface. There is no schema change. Each item links to its public issue, where the before-and-after evidence is posted.</p>
-<h3>Binary Override</h3>
-<p>Atlas 0.1.55 added support for <code>ATLAS_BINARY</code> during npm postinstall. Point it at a binary you already have (offline, behind a proxy, or one you verified yourself). The installer checks that the file exists, is executable and that <code>atlas version</code> prints an Atlas version line within 30 s, then copies it into the package. It makes no request to the release host and never falls back to a download; an invalid path fails the install. <code>ATLAS_SKIP_DOWNLOAD=1</code> still makes postinstall do nothing and takes precedence (<a href="https://github.com/aziron-ai/atlas/issues/151">#151</a>).</p>
-<pre><code>ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas</code></pre>
-<p><strong>Store compatibility.</strong> No schema change. A dirty snapshot is stored as <code>&lt;sha&gt;+dirty:&lt;tree_hash&gt;</code> in the existing <code>commit_sha</code> column, so an older binary can still open a store 0.1.55 wrote (<a href="https://github.com/aziron-ai/atlas/issues/65">#65</a>). Some improvements are written when a file is indexed: import bindings and Go import resolution (<a href="https://github.com/aziron-ai/atlas/issues/126">#126</a>), cross-file type provenance for Scala, PHP and Java (<a href="https://github.com/aziron-ai/atlas/issues/21">#21</a>, <a href="https://github.com/aziron-ai/atlas/issues/24">#24</a>, <a href="https://github.com/aziron-ai/atlas/issues/34">#34</a>, <a href="https://github.com/aziron-ai/atlas/issues/137">#137</a>, <a href="https://github.com/aziron-ai/atlas/issues/139">#139</a>) and image text (<a href="https://github.com/aziron-ai/atlas/issues/26">#26</a>). An existing snapshot shows them after one <code>atlas index --reindex</code>.</p>
-<h3>Resolution and Provenance</h3>
-<ul><li><strong>Owner-qualified names.</strong> <code>explain Module._findPath</code> and the MCP <code>symbol</code> default view now find the method that <code>callers</code> finds; <code>Widget.prototype.render</code> keeps its prototype owner; a Go <code>util.Helper</code> is checked against the package clause and fails closed when two directories answer to it. Each explain definition names its <code>owner</code>, and an unknown owner never widens to the bare name (<a href="https://github.com/aziron-ai/atlas/issues/150">#150</a>).</li><li><strong>Case twins stay apart.</strong> In case-sensitive languages a name binds only to its exact spelling, so Go's <code>newEntry()</code> calling <code>NewEntry()</code> no longer binds to itself, and an answer no longer depends on which spelling was asked first. PowerShell, SQL, Fortran, PHP, Pascal/Delphi, Apex and VB keep folding case (<a href="https://github.com/aziron-ai/atlas/issues/125">#125</a>).</li><li><strong>Impact parity.</strong> The in-memory impact walk follows heritage and proven references like the store walk (<a href="https://github.com/aziron-ai/atlas/issues/136">#136</a>). Go package variables in a flat-layout module (the package at the module root) bind on <code>impact</code>, focused <code>export</code> and <code>export --all</code> (<a href="https://github.com/aziron-ai/atlas/issues/142">#142</a>).</li><li><strong>Scala, PHP and Java type scope.</strong> An index-time resolver stamps the declaring file of a type use from the file's package and imports, failing closed when ambiguous, so <code>export</code> and <code>impact</code> keep cross-file type uses. Scala universal <code>apply</code> binds to its class; Java return, field and annotation element types become references; PHP class constants, static properties, container and event rows prove their class (<a href="https://github.com/aziron-ai/atlas/issues/21">#21</a>, <a href="https://github.com/aziron-ai/atlas/issues/24">#24</a>, <a href="https://github.com/aziron-ai/atlas/issues/34">#34</a>). Scala import selectors resolve by Scala's lookup order and gain <code>resolved_path</code> only when exactly one file declares the target under a verified package clause; <code>import a.B, c.{D, E}</code> no longer runs together (<a href="https://github.com/aziron-ai/atlas/issues/137">#137</a>).</li><li><strong>Go and Python import bindings.</strong> <code>from X import A, B</code> keeps one edge per statement: binding rows are marked <code>import_binding</code> / <code>import_module</code> and fold onto the module edge in <code>export</code>. Parenthesized imports are read from the syntax tree, and <code>from . import foo</code> stores <code>.foo</code>. Go imports resolve through <code>go.mod</code> (nested modules and in-repo <code>replace</code> directives included) to the package directory, and a delta refreshes that when a package directory or <code>go.mod</code> changes (<a href="https://github.com/aziron-ai/atlas/issues/126">#126</a>).</li><li><strong>PHP use-imports and anonymous classes.</strong> <code>use</code> clauses are read from the syntax tree per namespace region, one row per clause, so grouped and aliased imports (<code>use App\Events\Shipped as ShippedEvent</code>) prove their class and <code>use function</code> / <code>use const</code> never resolve to a class (<a href="https://github.com/aziron-ai/atlas/issues/139">#139</a>). Anonymous-class heritage belongs to the method or function that constructs the class; at file top level it keeps the module-scope identity (<a href="https://github.com/aziron-ai/atlas/issues/138">#138</a>).</li><li><strong>More languages.</strong> Ruby <code>class Child &lt; Base</code> follows Ruby constant lookup to a base in another directory (<a href="https://github.com/aziron-ai/atlas/issues/120">#120</a>); a call inside a <code>.rake</code> task binds to a same-file <code>def</code> (<a href="https://github.com/aziron-ai/atlas/issues/32">#32</a>); a call from an anonymous <code>test()</code> / <code>it()</code> callback counts as coverage and lists the test in <code>impacted_tests</code> (<a href="https://github.com/aziron-ai/atlas/issues/6">#6</a>). A Go package-level initializer (<code>var std = New()</code>) is a call edge, writes are <code>mutation: true</code> rows that <code>refs --mutations</code> (alias <code>--writes</code>) and the MCP <code>symbol</code> tool's <code>mutations</code> parameter list, and <code>declared_type</code> is inferred (<a href="https://github.com/aziron-ai/atlas/issues/55">#55</a>).</li><li><strong>Call extraction.</strong> Rust gets a syntax-tree call extractor with scope-aware receiver typing; C++ types receivers from locals, parameters, fields and factories, and JavaScript/TypeScript from casts, <code>new</code>, field chains and class property types; a Python constructor call is typed as its class; Kotlin constructors are indexed, and Java, Kotlin and C# share the inline-constructor tie-break. <code>callers</code> answers lead with <code>caller_names</code>, mark a <code>--limit</code> page <code>truncated</code>, and take <code>--brief</code>.</li><li><strong>Routes.</strong> <code>mock.patch</code> targets and mock receivers never become HTTP routes or consumers (<a href="https://github.com/aziron-ai/atlas/issues/131">#131</a>); Go, Python, Java and JavaScript consumers read the URL from the call's own argument, not an earlier string on the same line (<a href="https://github.com/aziron-ai/atlas/issues/161">#161</a>).</li></ul>
-<h3>Freshness</h3>
-<ul><li><strong>Dirty working trees are their own snapshots.</strong> Uncommitted edits or untracked indexable files index as <code>&lt;sha&gt;+dirty</code> (with a <code>tree_hash</code>) instead of overwriting the clean snapshot of that commit. <code>status</code>, <code>history</code>, <code>snapshots list</code>, <code>snapshot-diff</code> and the index JSON show the label. A superseded dirty snapshot of the same commit is retired by retention, so edit churn cannot evict commit history (<a href="https://github.com/aziron-ai/atlas/issues/65">#65</a>).</li><li><strong>Every answer says how fresh it is.</strong> Repo-scoped answers on the CLI, MCP and HTTP carry <code>indexed_sha</code>, <code>head_sha</code>, <code>dirty</code>, <code>stale</code> and <code>stale_reason</code> (<code>head_moved</code>, <code>working_tree_dirty</code>, <code>working_tree_changed</code>, <code>working_tree_reverted</code>), stamped before the output budget is applied. When git cannot answer, <code>stale</code> is omitted, never reported as fresh. Plain output opens with a <code>stale:</code> line (<a href="https://github.com/aziron-ai/atlas/issues/59">#59</a>).</li><li><strong>Refreshes are announced.</strong> A stale answer from a daemon says <code>refresh: &quot;started&quot;</code> with <code>refresh_target</code>; answers from the refreshed snapshot in the next 10 minutes say <code>refresh: &quot;completed&quot;</code> with <code>refresh_snapshot</code> and <code>refreshed_at</code>. A clean tree says <code>refresh: &quot;none&quot;</code>. An in-place rebuild moves <code>indexed_at</code> and stops older cached answers from replaying (<a href="https://github.com/aziron-ai/atlas/issues/62">#62</a>).</li><li><strong>One-shot commands do not queue work they cannot finish.</strong> A stale one-shot CLI answer says <code>refresh: &quot;none&quot;</code> and <code>refresh_skipped: &quot;one_shot&quot;</code>. <code>ATLAS_ONESHOT_REFRESH=sync</code> re-indexes a git-stale repo before answering, bounded by <code>ATLAS_ONESHOT_REFRESH_TIMEOUT</code> (10 s) (<a href="https://github.com/aziron-ai/atlas/issues/141">#141</a>).</li></ul>
-<h3>code_query and Context</h3>
-<ul><li><strong>Relevance gate.</strong> With <code>require_citations: true</code>, an answer whose citations do not carry what the question names is refused: <code>status: &quot;insufficient&quot;</code>, <code>reason: &quot;citations_below_relevance_floor&quot;</code>, a <code>relevance</code> block naming the missing terms, and up to 5 candidates as <code>low_confidence_hits</code>, never as citations. On a grounded answer, keyword-only citations that matched only generic words move to <code>low_confidence_hits</code> (<a href="https://github.com/aziron-ai/atlas/issues/60">#60</a>). Under the same flag, trimming to <code>max_tokens</code> keeps at least one citation or refuses with <code>budget_exceeded</code>, naming the budget that would fit (<a href="https://github.com/aziron-ai/atlas/issues/160">#160</a>).</li><li><strong>Evidence inside large functions.</strong> When a body is longer than its stored excerpt, <code>code_query</code> and <code>context</code> re-read the lines that match the question from the file (only when its hash matches the index): signature, up to 4 windows and the closing line, with explicit <code>// ... elided N lines (La-Lb) ...</code> markers and a <code>metadata.body_elision</code> record. Citations keep their real range (<a href="https://github.com/aziron-ai/atlas/issues/156">#156</a>).</li><li><strong>One <code>detail</code> table.</strong> <code>--detail x</code>, <code>?detail=x</code> and MCP <code>detail: &quot;x&quot;</code> all mean <code>xhigh</code>; the MCP schema's <code>detail</code> enum lists every accepted spelling. The OpenAPI document now declares every query parameter the <code>/api/v1</code> handlers read: 245 on 73 operations, up from 58 (<a href="https://github.com/aziron-ai/atlas/issues/146">#146</a>).</li><li><strong>Context companions are resolved.</strong> Callers and callees come from resolved call edges and import provenance, so a Python builtin <code>type()</code> is no longer labelled the callee of a same-named method (<a href="https://github.com/aziron-ai/atlas/issues/162">#162</a>), and a review context ranks the seed's own edges first with quotas for callers, callees, references, imports and tests (<a href="https://github.com/aziron-ai/atlas/issues/75">#75</a>).</li></ul>
-<h3>Observability</h3>
-<ul><li><code>stats</code> names its four count projections and checks seven invariants between them; <code>graph.edge_binding</code> accounts for every edge row and counts <code>multi_bound_rows</code> instead of assuming one target per row (<a href="https://github.com/aziron-ai/atlas/issues/14">#14</a>).</li><li><code>stats</code>, <code>atlas status</code> (local and server mode), MCP <code>status</code> and <code>/api/v1/status</code> carry a <code>telemetry</code> block, so <code>--read-only</code> says <code>unavailable_read_only</code> with a remedy instead of leaving fields out (<a href="https://github.com/aziron-ai/atlas/issues/154">#154</a>).</li><li><code>status --repo &lt;path|org/name|repo_id&gt;</code> scopes the whole report to that repo and refuses an unknown one exactly as <code>stats</code> does (<a href="https://github.com/aziron-ai/atlas/issues/155">#155</a>).</li><li>The Command Center's <strong>Indexed symbols</strong> tile shows the same totals as Workspace and a dash until the first frame; <strong>Graph edges</strong> is now <strong>Indexed edges</strong> (<a href="https://github.com/aziron-ai/atlas/issues/158">#158</a>).</li><li>Stack frames resolve by their coordinate on <code>atlas logsites resolve</code> and the Resolve page (Go, Node, Python, Java/Kotlin, C#, Ruby), and a miss says which miss: <code>unsupported_frame_format</code>, <code>frame_file_not_indexed</code>, <code>frame_symbol_not_found</code> and the ambiguous cases (<a href="https://github.com/aziron-ai/atlas/issues/163">#163</a>).</li></ul>
-<h3>Store and CLI</h3>
-<ul><li><strong><code>--read-only</code> follows a live writer.</strong> It reads the WAL once a writer appears, refuses a store another Atlas moved to a different schema (<code>store_superseded</code>), and leaves a quiescent store byte-identical. The WAL is bounded and truncated after an index even with a reader attached, <code>index --reindex</code> heals crash residue, and readiness checks the graph tables (<a href="https://github.com/aziron-ai/atlas/issues/130">#130</a>).</li><li>Telemetry retention is atomic, so one-shot commands keep <code>resource_samples</code> at its cap (<a href="https://github.com/aziron-ai/atlas/issues/67">#67</a>), and <code>snapshots prune --dry-run</code> opens no telemetry sink (<a href="https://github.com/aziron-ai/atlas/issues/133">#133</a>).</li><li>The <code>eco</code> and <code>balanced</code> profiles also bound SQLite residency (mmap window, write cache, read-pool cache) with two new knobs; <code>status --repo</code> probes that repo's watch lock; <code>ATLAS_INDEX_WORKERS</code> set in <code>settings.json</code> is honoured (<a href="https://github.com/aziron-ai/atlas/issues/127">#127</a>). A tier set in <code>settings.json</code> reports <code>reason: settings</code> (<a href="https://github.com/aziron-ai/atlas/issues/129">#129</a>).</li><li><strong>A new commit costs what it changed.</strong> The lexical sidecar carries forward per snapshot, and the shapes that used to rebuild the whole graph (JS/TS or Python adds and deletes, Go file deletion, C/C++/Rust edits) run on the SQL delta path: a one-line TensorFlow edit went from 1,528 MB / 36 s to 529 MB / 13 s (<a href="https://github.com/aziron-ai/atlas/issues/128">#128</a>, <a href="https://github.com/aziron-ai/atlas/issues/118">#118</a>).</li></ul>
-<h3>Search and Analytics Determinism</h3>
-<ul><li><strong>Equal scores have one order:</strong> score, then path, name, kind, signature, line and end line. Fresh indexes, any <code>--workers</code> count and a delta return the same page, and a large low-scoring tie can no longer push a higher-scored row off it (<a href="https://github.com/aziron-ai/atlas/issues/135">#135</a>).</li><li><strong>Communities are a function of content:</strong> canonical node order, ties to the canonically first node, ids by size then first member, isolated singletons flagged (<a href="https://github.com/aziron-ai/atlas/issues/149">#149</a>).</li><li><strong>Graph health:</strong> <code>hubs</code> never ranks degree-zero symbols and reports <code>eligible</code>, <code>excluded_isolated</code>, <code>ranking</code> and <code>warnings</code>; <code>stats</code> and <code>report</code> add <code>isolated_ratio</code>, <code>connected_components</code>, <code>largest_component</code>, the community split, relation coverage by language and kind, and the <code>isolated_majority</code> / <code>fragmented_communities</code> warnings (<a href="https://github.com/aziron-ai/atlas/issues/45">#45</a>).</li><li>A search whose only hits are hidden locals returns a clean empty result with no false <code>degraded</code> flag (<a href="https://github.com/aziron-ai/atlas/issues/64">#64</a>).</li></ul>
-<h3>Images</h3>
-<ul><li>The text an image file carries is indexed and searchable: PNG text chunks (including XMP) and EXIF, JPEG EXIF/XMP/IPTC/comments, TIFF text tags, WebP EXIF/XMP and GIF comments, plus format and size. Reading pixels needs OCR, which is now opt-in through <code>ATLAS_IMAGE_OCR_CMD</code>, and every image entry states its <code>ocr_status</code> (<a href="https://github.com/aziron-ai/atlas/issues/26">#26</a>).</li></ul>
-<h3>Workspaces</h3>
-<ul><li><strong>Unowned checkouts reuse an index.</strong> A linked worktree, another clone or a worktree of a bare clone is served by an existing index when its git identity matches and its HEAD and working-tree state equal that repo's latest snapshot. Same identity with different content is refused (<code>content_differs</code>); several equal checkouts are <code>ambiguous_repo</code> with <code>candidates[]</code> (<a href="https://github.com/aziron-ai/atlas/issues/42">#42</a>).</li><li><strong>Windows roots.</strong> MCP roots such as <code>file:///C:/…</code>, VS Code's <code>file:///c%3A/…</code>, UNC paths and plain <code>C:\</code> paths resolve, and match without regard to case or separators. Verified by tests on macOS; a run on Windows is still pending (<a href="https://github.com/aziron-ai/atlas/issues/72">#72</a>).</li><li><strong>Refusals name their source:</strong> <code>scope_source</code> (<code>workspace</code>, <code>cwd</code>, <code>roots</code>, <code>launch_roots</code>), <code>roots_tried[]</code> for a roots-only miss, and <code>searched_stores</code> with a <code>checkout</code> diagnosis (<a href="https://github.com/aziron-ai/atlas/issues/72">#72</a>, <a href="https://github.com/aziron-ai/atlas/issues/42">#42</a>).</li></ul>
-<h3>Benchmarks</h3>
-<ul><li><strong>Relevance benchmark and gate.</strong> 216 frozen, labelled natural-language queries over three pinned corpora (cJSON, leveldb with requests, vuejs/core) score precision@k, MRR, recall@10, entity-first routing and 36 generic-term adversaries, and 159 thresholds gate regressions. No ranking code changed; the baseline findings are filed as follow-ups (<a href="https://github.com/aziron-ai/atlas/issues/44">#44</a>).</li><li><strong>Multi-language agent benchmark.</strong> Across Go, Python, C, JavaScript, TypeScript, Java, C++ and Rust, with Claude and with Codex, Atlas beats both the no-tool baseline and graphify on accuracy and on tokens in all 16 agent-language cells. See <a href="../benchmarks/">Benchmarks</a>.</li></ul>
-<h3>Behaviour Changes to Know About</h3>
-<ul><li><strong>Uncommitted edits cost a new-commit delta.</strong> An edit to a dirty tree now takes the O(change) new-commit path (copy forward, then retire the superseded dirty snapshot) instead of rewriting in place, so watch mode on a large repo pays roughly what a new commit costs. <code>ATLAS_INDEX_DIRTY_IDENTITY=0</code> restores the old labelling (<a href="https://github.com/aziron-ai/atlas/issues/65">#65</a>).</li><li><strong>OCR is no longer an implicit <code>tesseract</code>.</strong> A <code>tesseract</code> on PATH used to run on every image. Now pixel text is not indexed unless you set <code>ATLAS_IMAGE_OCR_CMD=&quot;tesseract - stdout&quot;</code>, and an image without OCR says <code>ocr: off</code> (<a href="https://github.com/aziron-ai/atlas/issues/26">#26</a>).</li><li><strong>Search tie order is by path.</strong> Equal-score hits come back in path order, and the SQL fallback orders hits within one file by line, not by name (<a href="https://github.com/aziron-ai/atlas/issues/135">#135</a>).</li><li><strong>Shorter hub lists; isolates out of the report.</strong> Hub lists are shorter on sparse graphs (the dashboard's hub card shows fewer rows), the report lists only clusters and counts isolated symbols in its summary, and community partitions differ from previously recorded output (<a href="https://github.com/aziron-ai/atlas/issues/45">#45</a>, <a href="https://github.com/aziron-ai/atlas/issues/149">#149</a>).</li><li><strong>One-shot CLI commands never refresh in the background.</strong> Run <code>atlas index</code>, or set <code>ATLAS_ONESHOT_REFRESH=sync</code> (<a href="https://github.com/aziron-ai/atlas/issues/141">#141</a>).</li><li><strong><code>code_query</code> may answer <code>insufficient</code>.</strong> With <code>require_citations: true</code>, a question the index does not carry is refused where it used to get <code>ok</code> with name-overlap citations; branch on <code>reason</code> (<a href="https://github.com/aziron-ai/atlas/issues/60">#60</a>).</li><li><strong>MCP <code>report</code> sections are objects.</strong> The <code>hubs</code> and <code>communities</code> sections are now the whole <code>atlas hubs</code> / <code>atlas communities</code> answers, not bare arrays (<a href="https://github.com/aziron-ai/atlas/issues/45">#45</a>).</li><li><strong>False case-twin edges are gone.</strong> On logrus, <code>export --all --max-nodes 0</code> loses 15 false <code>calls</code> edges (762 to 747) and gains 2 true <code>references</code> edges; caller accuracy is unchanged (<a href="https://github.com/aziron-ai/atlas/issues/125">#125</a>).</li><li><strong>Same identity, different content is refused.</strong> A checkout that shares a repo's git identity but sits at another commit or has uncommitted edits is refused rather than served stale line numbers (<a href="https://github.com/aziron-ai/atlas/issues/42">#42</a>).</li></ul>
-<h3>New and Changed Settings</h3>
-<table><thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ATLAS_FRESHNESS_TTL</code></td><td><code>2s</code></td><td>How long one working-tree probe answers for a repo when an answer is stamped with <code>indexed_sha</code>, <code>head_sha</code>, <code>dirty</code> and <code>stale</code> (stretched to 5× a slow probe, at most 30 s); <code>0</code> probes on every answer</td></tr><tr><td><code>ATLAS_FRESHNESS_PROBE</code></td><td>on</td><td><code>0</code>/<code>off</code> stops probing; every answer then reports <code>head_sha: &quot;unknown&quot;</code> and omits <code>stale</code></td></tr><tr><td><code>ATLAS_INDEX_DIRTY_IDENTITY</code></td><td>on</td><td>Index a dirty working tree into its own <code>&lt;sha&gt;+dirty</code> snapshot; <code>0</code>/<code>off</code> restores in-place labelling</td></tr><tr><td><code>ATLAS_IMAGE_OCR_CMD</code></td><td>unset</td><td>Opt-in OCR: a command (no shell) that reads one image on stdin and prints its text, e.g. <code>tesseract - stdout</code>; 30 s per image</td></tr><tr><td><code>ATLAS_ONESHOT_REFRESH</code></td><td><code>off</code></td><td>What a one-shot CLI command does about a stale repo: <code>off</code> reports it, <code>sync</code> re-indexes before answering</td></tr><tr><td><code>ATLAS_ONESHOT_REFRESH_TIMEOUT</code></td><td><code>10s</code></td><td>Bound on one synchronous refresh; past it the answer reports <code>refresh_skipped: &quot;budget_exceeded&quot;</code> and nothing is persisted</td></tr><tr><td><code>ATLAS_SQLITE_CACHE_SIZE</code></td><td><code>64MiB</code> (<code>16MiB</code> eco)</td><td>Page cache of the SQLite write handle; outside the Go heap and <code>ATLAS_MEMORY_LIMIT</code></td></tr><tr><td><code>ATLAS_SQLITE_READ_CACHE_SIZE</code></td><td><code>16MiB</code></td><td>Page cache of each read-pool connection; the tiers never move it</td></tr><tr><td><code>ATLAS_MMAP_SIZE</code> (changed)</td><td><code>512MiB</code> read (<code>256MiB</code> balanced, <code>64MiB</code> eco)</td><td>The read pool maps the tier's window, and the write handle maps the whole database when it fits that window and none of it otherwise</td></tr></tbody></table>
-<p>The full catalogue, with types and liveness, is on <a href="../configuration/">Configuration</a>.</p>
-<h2>Post-Upgrade Sequence</h2>
-<p>Run these four commands after every upgrade. Each one closes a specific gap that a binary swap leaves open:</p>
-<pre><code>atlas bootstrap
-atlas migrate
-atlas status --schema
-atlas doctor --verify atlas</code></pre>
-<ul><li><strong><code>atlas bootstrap</code></strong> refreshes the assistant glue: it re-registers Atlas as an MCP server and reinstalls the skill and CLAUDE.md directive for detected assistants, baking in the absolute binary path. It is idempotent — safe to run repeatedly.</li><li><strong><code>atlas migrate</code></strong> applies Atlas storage migrations to the database and reports the active contracts. Use <code>--all --root DIR</code> to migrate every <code>.atlas/atlas.db</code> under a directory.</li><li><strong><code>atlas status --schema</code></strong> reports the schema/index-format/lexical/MCP contract versions and per-repo snapshot format drift, so you can see whether existing snapshots match what the new binary expects.</li><li><strong><code>atlas doctor --verify atlas</code></strong> reports upgrade health and the schema/index contract state, and additionally checks binary drift — whether the <code>atlas</code> on PATH (what assistants launch via <code>command:&quot;atlas&quot;</code>) matches the binary you just upgraded.</li></ul>
-<h2>Reading Doctor Output After an Upgrade</h2>
-<p>Act on what doctor reports rather than rebuilding preemptively. A clean report means the upgrade is complete. If doctor or status flags schema or index contract drift, run <code>atlas migrate</code> and re-check. If doctor reports the lexical sidecar needs rebuilding, use <code>atlas compact --rebuild-lexical</code> (see <a href="../troubleshooting/">Troubleshooting</a>). Run a full rebuild only when status, doctor, or the release notes require it:</p>
-<pre><code>atlas index . --reindex</code></pre>
-<h2>Before Downgrading</h2>
-<p>Back up the full <code>.atlas/</code> directory first. Do not assume an older binary can open a database already migrated by a newer release. Use a separate database (<code>--db</code>) for downgrade testing when possible.</p>
-<h2>Uninstall</h2>
-<p>Remove Atlas in this order: assistant integrations first, then the package, then (only if intended) local data.</p>
-<h3>1. Remove Assistant Integrations</h3>
-<p><code>atlas uninstall</code> reverses <code>atlas bootstrap</code> across every assistant it provisions (Claude CLI and desktop, Cursor, Gemini, Codex, Copilot): it removes the atlas MCP server entry from each config, the atlas skill markdown, and the atlas-managed block in the global CLAUDE.md. Nothing else is touched — other MCP servers, unrelated config keys, and your own CLAUDE.md content outside the atlas markers are preserved. It is idempotent: re-running reports <code>absent</code> and writes nothing.</p>
-<pre><code>atlas uninstall --dry-run
-atlas uninstall</code></pre>
-<p>If this machine is connected to a central Atlas server, also disconnect — <code>atlas disconnect</code> disconnects from the central Atlas and removes the capture hooks:</p>
-<pre><code>atlas disconnect</code></pre>
-<h3>2. Remove the Package</h3>
-<pre><code>brew uninstall --cask aziron-ai/atlas/atlas   # Homebrew
-npm uninstall -g @aziron/atlas                # public npm
-npm uninstall -g @aziron-ai/atlas             # GitHub Packages
-sudo rm /usr/local/bin/atlas                  # manual binary</code></pre>
-<h3>3. Remove Local Data — Read First</h3>
-<p>&gt; <strong>Warning:</strong> Package removal does not delete repository indexes. Every &gt; indexed repository keeps its <code>.atlas/</code> directory — index, settings, &gt; retrieval data, telemetry, and retained snapshots — until you remove it. &gt; Stop all Atlas processes and confirm the exact paths before deleting; &gt; removal is permanent.</p>
-<p><code>atlas uninstall --purge</code> removes the <code>.atlas</code> index directories for you — the global <code>~/.atlas</code> and every registry-known repo’s <code>.atlas</code> — printing the blast radius and total reclaimed space first, and requiring confirmation (<code>--yes</code> to skip, <code>--dry-run</code> to preview). To remove them by hand instead, per repository, after stopping all Atlas processes and verifying the path:</p>
-<pre><code>rm -rf /absolute/path/to/repository/.atlas</code></pre>
-<p>User-level data, only when all user-level Atlas data and installed Atlas skills should go:</p>
-<pre><code>rm -rf &quot;$HOME/.atlas&quot;</code></pre>
-<h2>Verify Removal</h2>
-<pre><code>command -v atlas || true</code></pre>
-<p>Also inspect the assistant configuration locations listed in <a href="../assistants/">AI Assistant Setup</a> if a client was configured manually.</p>
+<div class="ug" data-guide>
+    <header class="ug-hero"><svg class="ug-map" aria-hidden="true" viewBox="0 0 460 220" fill="none" preserveAspectRatio="xMidYMid slice">
+    <g stroke="currentColor" stroke-opacity=".27"><path d="M-30 50 C84 20 88 152 193 122 S305 -76 501 0"/><path d="M-30 59 C84 29 88 158 193 127 S305 -68 501 9"/><path d="M-30 68 C84 38 88 164 193 132 S305 -60 501 18"/><path d="M-30 77 C84 47 88 170 193 137 S305 -52 501 27"/><path d="M-30 86 C84 56 88 176 193 142 S305 -44 501 36"/><path d="M-30 95 C84 65 88 182 193 147 S305 -36 501 45"/><path d="M-30 104 C84 74 88 188 193 152 S305 -28 501 54"/><path d="M-30 113 C84 83 88 194 193 157 S305 -20 501 63"/><path d="M-30 122 C84 92 88 200 193 162 S305 -12 501 72"/><path d="M-30 131 C84 101 88 206 193 167 S305 -4 501 81"/><path d="M-30 140 C84 110 88 212 193 172 S305 4 501 90"/><path d="M-30 149 C84 119 88 218 193 177 S305 12 501 99"/><path d="M-30 158 C84 128 88 224 193 182 S305 20 501 108"/><path d="M-30 167 C84 137 88 230 193 187 S305 28 501 117"/><path d="M-30 176 C84 146 88 236 193 192 S305 36 501 126"/><path d="M-30 185 C84 155 88 242 193 197 S305 44 501 135"/><path d="M-30 194 C84 164 88 248 193 202 S305 52 501 144"/><path d="M-30 203 C84 173 88 254 193 207 S305 60 501 153"/><path d="M-30 212 C84 182 88 260 193 212 S305 68 501 162"/><path d="M-30 221 C84 191 88 266 193 217 S305 76 501 171"/><path d="M-30 230 C84 200 88 272 193 222 S305 84 501 180"/><path d="M-30 239 C84 209 88 278 193 227 S305 92 501 189"/><path d="M-30 248 C84 218 88 284 193 232 S305 100 501 198"/><path d="M-30 257 C84 227 88 290 193 237 S305 108 501 207"/><path d="M-30 266 C84 236 88 296 193 242 S305 116 501 216"/><path d="M-30 275 C84 245 88 302 193 247 S305 124 501 225"/><path d="M-30 284 C84 254 88 308 193 252 S305 132 501 234"/><path d="M-30 293 C84 263 88 314 193 257 S305 140 501 243"/></g>
+    <path d="M90 161C222 187 198 64 287 95S386 14 424 39" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 6"/>
+    <g fill="white" stroke="currentColor" stroke-width="3"><circle cx="90" cy="161" r="6"/><circle cx="287" cy="95" r="6"/><circle cx="424" cy="39" r="6"/></g></svg><div>
+      <a class="ug-version" href="https://github.com/aziron-ai/atlas/releases/tag/v0.1.60">Atlas v0.1.60 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <h1>Upgrade and recovery</h1><p>Update Atlas, check your index and get your assistant working again.</p></div>
+    </header>
+    <div class="ug-layout">
+      <nav class="ug-menu" aria-label="Upgrade guide"><div class="ug-nav">
+        <span>On this page</span>
+        <a href="#upgrade" aria-current="location"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upgrade</a><a href="#index"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Your index</a><a href="#triage"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubleshooting</a><a href="#recover"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Recovery</a><a href="#releases"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5M4 9a9 9 0 1 1 0 7M12 7v5l3 2"/></svg>Release history</a><a href="#uninstall"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14m-8 4v6m4-6v6"/></svg>Uninstall</a>
+      </div></nav>
+      <div class="ug-content">
+        <aside class="ug-note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 4.5-5"/></svg><div><strong>Keep your existing index.</strong> A routine upgrade does not require a full rebuild. Leave <code>.atlas</code> in place. If your results are current and the checks pass, you are done.</div></aside>
+        <section class="ug-section" id="upgrade" aria-labelledby="upgrade-title">
+    <h2 id="upgrade-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upgrade Atlas</h2><div class="ug-step"><span class="ug-count" aria-hidden="true">1</span><h3>Check your installation</h3><p>Run these commands from the checkout you use with Atlas. Save the current version, install channel and database location so you can return to them.</p><div class="ug-code"><pre><code>atlas version
+atlas update status
+atlas --read-only status --schema</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>Look for the expected repository and a saved snapshot. If an older version lacks a command, use the original installer and record the version and index location manually. For a shared service, ask the owner to manage the upgrade and backup.</p></div><div class="ug-step"><span class="ug-count" aria-hidden="true">2</span><h3>Protect your work</h3><p>Finish active indexing. Close connected assistants and stop any Atlas service writing to this index. Back up the entire <code>.atlas</code> folder, your user settings in <code>~/.atlas</code>, and the client configuration you customized. Keep the previous installer or verified archive.</p><p>For a default local index on macOS or Linux, run this from the repository root. It creates a private copy outside the checkout. Check that the printed folder contains the complete copy before continuing.</p><div class="ug-code"><pre><code>backup=$(mktemp -d "$HOME/atlas-backup.XXXXXXXX") &amp;&amp;
+cp -Rp .atlas "$backup/" &amp;&amp;
+test -s "$backup/.atlas/atlas.db" &amp;&amp;
+printf 'Backup saved in %s\n' "$backup"</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>On Windows, use File Explorer to copy the same folders to a private backup location. For a custom database, back up the actual store and associated files. If you cannot verify your backup or disk space is low, stop here.</p></div><div class="ug-step"><span class="ug-count" aria-hidden="true">3</span><h3>Update through your original channel</h3><p>Choose the installation method reported above. Run only the commands for that method.</p><div class="ug-methods">
+    <div role="group" aria-label="Installation method" class="ug-selector" hidden><button type="button" aria-controls="method-0" data-channel="0">Atlas updater</button><button type="button" aria-controls="method-1" data-channel="1">npm</button><button type="button" aria-controls="method-2" data-channel="2">Homebrew</button><button type="button" aria-controls="method-3" data-channel="3">Archive</button></div>
+    <div class="ug-method" id="method-0"><h4>Atlas updater</h4><p>For supported installs on 0.1.58 or later, review the proposed update and confirm it. This can run your package manager. If you use Homebrew, read the privacy note under Homebrew first.</p><div class="ug-code"><pre><code>atlas update apply</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div></div><div class="ug-method" id="method-1"><h4>npm</h4><p>For a global install, upgrade through npm. For a project dependency, update it in that project and use its local Atlas command for every check.</p><div class="ug-code"><pre><code>npm install -g @aziron/atlas@latest</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div></div><div class="ug-method" id="method-2"><h4>Homebrew</h4><p>Homebrew can drop settings that disable install analytics. To avoid the install event, use a verified archive instead. If Homebrew asks for trust, <a href="https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb">review the cask</a> before approving it.</p><div class="ug-code"><pre><code>brew update
+brew upgrade --cask aziron-ai/atlas/atlas</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div></div><div class="ug-method" id="method-3"><h4>Archive</h4><p>Download the <a href="https://github.com/aziron-ai/atlas/releases/latest">release archive</a> for your operating system and processor, plus <code>checksums.txt</code> from the same release. Compare the file hash using <code>shasum -a 256 FILE</code> on macOS, <code>sha256sum FILE</code> on Linux or <code>Get-FileHash FILE -Algorithm SHA256</code> in PowerShell.</p><p>If the hashes differ, stop. Extract the verified archive into a new directory. Run the new executable by its full path to check the version before switching paths. Keep the previous copy for rollback.</p></div>
+  </div></div><div class="ug-step"><span class="ug-count" aria-hidden="true">4</span><h3>Verify the result</h3><p>Open a new terminal in the same checkout. Confirm the expected version, the same project and a healthy index. If a check fails, use the index guide below before opening your assistant.</p><div class="ug-code"><pre><code>atlas version
+atlas --read-only doctor --verify
+atlas --read-only status --schema</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>Replace <code>FindInvoice</code> with a function you recognize. Run the query twice in separate invocations. Check that the file and definition match the code you have open.</p><div class="ug-code"><pre><code>atlas --read-only code-query --query 'symbols | where name in ("FindInvoice") | select name, definition | limit 5' --json</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div></div><div class="ug-step"><span class="ug-count" aria-hidden="true">5</span><h3>Reconnect your assistant</h3><p>Preview any integration changes with <code>atlas bootstrap --dry-run</code>. If the client still points to the old Atlas or needs updated instructions, run <code>atlas bootstrap --review</code> and review the changes.</p><p>Reconnect Atlas or fully quit and reopen the client. In Codex, review pending hooks with <code>/hooks</code>. In Claude Desktop, review Atlas tool permissions. In Claude Code, check <code>/mcp</code>. Ask the assistant for the same function and compare the file and definition with your terminal result.</p></div></section><section class="ug-section" id="index" aria-labelledby="index-title">
+    <h2 id="index-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>What to do with your index</h2><p>Use the least disruptive action that fits the result. For a custom database, use the same database selection for every check and repair.</p><div class="ug-rule"><h3>Healthy and current</h3><p><strong>Keep it.</strong> When the project, snapshot and known definition all match, no indexing command is needed.</p></div><div class="ug-rule"><h3>New checkout or missing index</h3><p><strong>Check the root first.</strong> Confirm the repository, worktree and database. A wrong folder can make a healthy index appear to be missing. For a new project or a confirmed missing index, run <code>atlas index .</code> from the intended checkout.</p></div><div class="ug-rule"><h3>Recently changed files</h3><p><strong>Refresh the checkout.</strong> Save edits, run <code>atlas index .</code> and repeat the known-function check. Reconnect the client if its answer still differs.</p></div><div class="ug-rule"><h3>A migration is requested</h3><p><strong>Back up before migrating.</strong> Stop writers and verify the backup. Only when Atlas asks for a storage upgrade, run <code>atlas migrate</code> for the affected store. Repeat the health checks before considering a rebuild.</p></div><div class="ug-rule"><h3>Incompatible index or failed refresh</h3><p><strong>Rebuild only the affected checkout.</strong> Check free space and the backup first. If Atlas requests a rebuild or a normal refresh still fails, run <code>atlas index . --reindex</code>. Allow time for large projects. Verify the saved index in a new terminal.</p></div><div class="ug-rule"><h3>Unreadable or damaged data</h3><p><strong>Stop writes.</strong> Keep a separate copy of the affected files. Avoid repeated migrations and rebuilds. Follow recovery below or contact the owner of the shared store.</p></div></section><section class="ug-section" id="triage" aria-labelledby="triage-title">
+    <h2 id="triage-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubleshoot by symptom</h2><p>Open the symptom closest to what you see. Check the result after each change.</p><details><summary>The old version still runs<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Another installation may appear first on your path. Use <code>type -a atlas</code> on macOS or Linux, or <code>Get-Command atlas -All</code> in PowerShell. Check the executable in your assistant settings and any <code>ATLAS_BINARY</code> override. Run the expected executable by its full path, correct the path if needed and reopen your terminal.</p></div></details><details><summary>The download fails or the checksum differs<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Check your connection, available space and the selected platform. For npm, compare <code>npm view @aziron/atlas version</code> with the release. A new package can take a few minutes to appear. Retry through the original channel. Never bypass a checksum failure. Keep using your verified version until the download checks out.</p></div></details><details><summary>Atlas cannot find the project or asks for a workspace<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Open the specific checkout you want to search. Use <code>git rev-parse --show-toplevel</code> to confirm the root. Set the assistant’s <code>workspace</code> to that exact path. For a linked worktree, use the worktree you are editing. If several choices appear, choose the matching path and retry once.</p></div></details><details><summary>A definition is stale or a search returns no results<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>A saved edit can take time to appear. On 0.1.60, later edits in a linked worktree can leave definitions stale. Confirm the current file and compare a text search with the symbol result. Replace <code>FindInvoice</code> with your own name.</p><div class="ug-code"><pre><code>atlas code-query --query 'text literal "FindInvoice" | limit 5' --json</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>Check the checkout and refresh it once. Reconnect Atlas and verify again. If coverage is partial, zero results do not prove the text is absent. If results still disagree, check the file directly and report the mismatch.</p></div></details><details><summary>Indexing stopped, ran out of space or is still running<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Check whether indexing is still active before retrying. Do not start a second run against the same store. Make room on the data and temporary volumes without deleting the index. After a failed run has stopped, retry with fewer workers.</p><div class="ug-code"><pre><code>atlas index . --workers 2</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>Wait for completion. Check the saved result in a new terminal. If no snapshot appears, keep the error and the backup for recovery.</p></div></details><details><summary>The database is locked or a health check fails<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Close other clients and writers. Check free space and your permission to access the selected folder. Do not delete lock files. For a local index, run <code>atlas --read-only doctor --deep</code>. If Atlas reports damage or cannot open the data, stop and use your backup.</p></div></details><details><summary>Atlas is missing, disconnected or asking for permission<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div><p>Check that the terminal query works. Preview the registration with <code>atlas bootstrap --dry-run</code>. If the path is outdated, run <code>atlas bootstrap --review</code>, then reconnect the client. Review new permissions in that client. If the terminal works, rebuilding the index will not repair a disconnected client.</p></div></details></section><section class="ug-section" id="recover" aria-labelledby="recover-title">
+    <h2 id="recover-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Recover or roll back</h2><div class="ug-step"><span class="ug-count" aria-hidden="true">1</span><h3>Preserve both copies</h3><p>Stop Atlas and connected clients. Move the affected local index to a separate private folder so you can investigate it later. Keep your original backup untouched. If the update failed before changing the data, check the original version first.</p></div><div class="ug-step"><span class="ug-count" aria-hidden="true">2</span><h3>Restore the matching version</h3><p>Use your previous verified installer or <a href="https://github.com/aziron-ai/atlas/releases">release archive</a>. For a global npm install, pin the version you recorded. For example, use <code>npm install -g @aziron/atlas@0.1.59</code> only if 0.1.59 was your working version. Homebrew reinstall normally selects the current release.</p><p>If you have a backup, copy the complete pre-upgrade <code>.atlas</code> folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.</p></div><div class="ug-step"><span class="ug-count" aria-hidden="true">3</span><h3>Check before resuming</h3><p>Use the restored executable to repeat the read-only checks and known-function query. Confirm the intended checkout and reconnect one client first. Check the update policy with <code>atlas update status</code> before resuming automatic upgrades.</p><p>Without a usable backup, keep the affected files separate. For a source-only project, create a fresh index from the checkout in an empty location. Rebuilding cannot recover local history, settings or other saved data. Ask the service owner for help with shared stores.</p></div><div class="ug-step"><span class="ug-count" aria-hidden="true">4</span><h3>Still blocked</h3><p><a href="https://github.com/aziron-ai/atlas/issues">Report a problem</a> with the old and new versions, operating system, install channel, failed step, exact error and whether the checkout is linked. Remove private paths, repository names, source, tokens and personal data. Keep logs, configuration and backups private.</p></div></section><section class="ug-section" id="releases" aria-labelledby="releases-title">
+    <h2 id="releases-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5M4 9a9 9 0 1 1 0 7M12 7v5l3 2"/></svg>Release history</h2><div class="ug-release"><h3>v0.1.60<small>Current</small></h3><p>Old setup instructions and ambiguous project folders could cause searches to fail. Atlas now refreshes recognized Claude and Codex instructions together, asks for the right project when needed and accepts more search requests. <a href="https://github.com/aziron-ai/atlas/releases/tag/v0.1.60">Release notes</a></p></div><div class="ug-release"><h3>v0.1.59</h3><p>Some C++ projects could stop indexing when type names referred back to each other. Atlas now handles those loops and reduces memory pressure when saving large indexes. <a href="https://github.com/aziron-ai/atlas/releases/tag/v0.1.59">Release notes</a></p></div><div class="ug-release"><h3>v0.1.58</h3><p>Supported Homebrew and global npm installs gained <code>atlas update apply</code>. You can request an upgrade even when background updates are off. <a href="https://github.com/aziron-ai/atlas/releases/tag/v0.1.58">Release notes</a></p></div><div class="ug-release"><h3>v0.1.57</h3><p>The npm installer improved download compatibility on managed networks and fixed launcher permissions. <a href="https://github.com/aziron-ai/atlas/releases/tag/v0.1.57">Release notes</a></p></div></section><section class="ug-section" id="uninstall" aria-labelledby="uninstall-title">
+    <h2 id="uninstall-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14m-8 4v6m4-6v6"/></svg>Uninstall safely</h2><p>Preview what Atlas manages, then remove those integrations only if you intend to uninstall. Keep your data and backups.</p><div class="ug-code"><pre><code>atlas uninstall --dry-run</code></pre>
+      <button type="button" data-copy aria-label="Copy commands" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 6V3H3v12h3"/></svg><span aria-live="polite">Copy</span></button></div><p>After review, run <code>atlas uninstall</code>. Remove the package using <code>npm uninstall -g @aziron/atlas</code> or <code>brew uninstall --cask aziron-ai/atlas/atlas</code> as appropriate. For a direct download, remove only that executable. Reopen the terminal and check for other copies. Avoid purge options during recovery.</p></section>
+      </div>
+    </div></div><script>(function activateUpgrade(root, interactive = false) {
+  const links = [...root.querySelectorAll(".ug-menu a")];
+  const sections = [...root.querySelectorAll(".ug-section")];
+  const channels = [...root.querySelectorAll("[data-channel]")];
+  function selectChannel(item) {
+    channels.forEach(button => {
+      button.setAttribute("aria-pressed", String(button === item));
+      root.querySelector("#"+button.getAttribute("aria-controls")).hidden = button !== item;
+    });
+  }
+  if (channels.length) {
+    selectChannel(channels[0]);
+    root.querySelector(".ug-selector").hidden = false;
+    root.classList.add("ug-ready");
+  }
+  for (const button of root.querySelectorAll("[data-copy]")) button.hidden = false;
+  async function click(e) {
+    const link = e.target.closest(".ug-menu a");
+    if (link && interactive) {
+      e.preventDefault();
+      root.querySelector(link.getAttribute("href")).scrollIntoView({block:"start"});
+    }
+    const channel = e.target.closest("[data-channel]");
+    if (channel) selectChannel(channel);
+    const button = e.target.closest("[data-copy]");
+    if (!button) return;
+    const code = button.parentElement.querySelector("code");
+    const label = button.querySelector("span");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = "Selected";
+    }
+    setTimeout(() => {label.textContent="Copy";}, 2000);
+  }
+  function track() {
+    const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 12;
+    let active = 0;
+    sections.forEach((s,i) => { if (s.getBoundingClientRect().top <= offset) active = i; });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight-2) active = sections.length-1;
+    links.forEach((a,i) => {
+      if (i === active) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  function restoreAnchor(event) {
+    if (event.persisted) return;
+    const target = sections.find(section => "#" + section.id === location.hash);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({block:"start"}));
+  }
+  if (!interactive) window.addEventListener("pageshow", restoreAnchor, {once:true});
+  root.addEventListener("click",click);
+  window.addEventListener("scroll",track,{passive:true});
+  track();
+  return () => {
+    window.removeEventListener("pageshow",restoreAnchor);
+    root.removeEventListener("click",click);
+    window.removeEventListener("scroll",track);
+  };
+})(document.querySelector("[data-guide]"));</script>
     </article>
     <nav class="prevnext">
       <span><a href="../teams/">← One Atlas for a Team</a></span>
@@ -183,7 +403,7 @@ sudo rm /usr/local/bin/atlas                  # manual binary</code></pre>
         <a href="../service/">Dashboard and HTTP API</a>
         <a href="../configuration/">Configuration</a>
         <a href="../teams/">One Atlas for a Team</a>
-        <a href="../upgrade/">Upgrade and Uninstall</a>
+        <a href="../upgrade/">Upgrade and recovery</a>
         <a href="../troubleshooting/">Troubleshooting</a>
         <a href="../privacy/">Privacy and Data Handling</a>
         <a href="../languages/">Supported Languages and Formats</a>

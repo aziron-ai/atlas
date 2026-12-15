@@ -1,60 +1,64 @@
-# Atlas documentation website
+# Atlas
 
-The public Atlas website and user guides, published with GitHub Pages.
+Atlas helps you and your coding assistant find definitions, callers and related code in your own repositories.
 
-- [Website](https://atlas.aziro.com/)
-- [Documentation](https://atlas.aziro.com/docs/)
-- [Getting started](https://atlas.aziro.com/docs/getting-started/)
-- [GitHub Pages address](https://aziron-ai.github.io/atlas/) (redirects to the custom domain)
+[Get started](https://atlas.aziro.com/docs/getting-started/) · [Upgrade and recovery](https://atlas.aziro.com/docs/upgrade/) · [All guides](https://atlas.aziro.com/docs/) · [Downloads](https://github.com/aziron-ai/atlas/releases/latest)
 
-The previous repository is retained privately as `aziron-ai/atlas-arch`. This fresh public repository hosts the website and documentation.
+## Already using Atlas?
+
+**Keep your index.** Start with the [upgrade checklist](https://atlas.aziro.com/docs/upgrade/#upgrade) to back up your settings and index, update through your existing channel and check a known definition. A routine upgrade does not require a full rebuild.
+
+| What you see | Where to start |
+| --- | --- |
+| You need to decide whether to refresh, migrate or rebuild | [Check your index](https://atlas.aziro.com/docs/upgrade/#index) |
+| The old version runs, a query fails or your assistant cannot connect | [Troubleshoot by symptom](https://atlas.aziro.com/docs/upgrade/#triage) |
+| The upgrade failed or you need to go back | [Restore the matching version and index](https://atlas.aziro.com/docs/upgrade/#recover) |
 
 ## Install Atlas
 
-Homebrew can strip `DO_NOT_TRACK` and `ATLAS_NO_ANALYTICS` before the cask
-runs. To avoid the install analytics request, use a release archive and verify
-it against `checksums.txt`.
+Choose one method. The [installation guide](https://atlas.aziro.com/docs/installation/) covers project installs, existing downloads and assistant permissions.
 
-```sh
-brew install --cask aziron-ai/atlas/atlas
-```
+### npm
 
-If Homebrew asks for trust, review the [cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb) and follow the [installation guide](https://atlas.aziro.com/docs/installation/).
+Use Node.js 18 or later with the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
 
 ```sh
 npm install -g @aziron/atlas
+atlas version
 ```
 
-Check `npm view @aziron/atlas version` for the npm release. You can also download the [0.1.60 archives and checksums](https://github.com/aziron-ai/atlas/releases/tag/v0.1.60).
+### Homebrew
 
-## What changed in 0.1.60
+Homebrew can discard settings that disable install analytics. To avoid the install request, use the archive option below. Review the [cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb) if Homebrew requests trust.
 
-Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including
-recognized older copies. If the assistant opens a folder with several
-repositories, Atlas uses a clear checkout hint or lists the possible
-workspaces.
+```sh
+brew install --cask aziron-ai/atlas/atlas
+atlas version
+```
 
-Run `atlas bootstrap --review` after upgrading to refresh your integration and
-review permissions. Reconnect Atlas or restart the client to load the new
-server in open chats.
+### Release archive
 
-After an edit, a definition may still reflect the previous version. Repeated
-edits in a linked worktree can also leave definitions stale. Check the current
-line with a text query or refresh the index in the intended checkout.
+Download the [archive for your system](https://github.com/aziron-ai/atlas/releases/latest) and `checksums.txt` from the same release. Compare the SHA-256 checksum before extracting the file. Follow the [installation steps](https://atlas.aziro.com/docs/installation/) to connect your assistant.
 
-From your checkout, run `atlas index .` and then `atlas status`.
-See the [installation guide](https://atlas.aziro.com/docs/installation/),
-[upgrade guide](https://atlas.aziro.com/docs/upgrade/) and
-[MCP query examples](https://atlas.aziro.com/docs/mcp/).
+## Check your first repository
 
-## Publishing
+For a new project, open its root folder in a terminal and run the following commands.
 
-GitHub Pages serves the root of the `main` branch. The `CNAME` file connects the site to `atlas.aziro.com`, and `.nojekyll` keeps the committed site assets intact.
+```sh
+atlas index .
+atlas status
+```
 
-## Editing
+Check that the project and saved index match your checkout. Review [assistant setup and permissions](https://atlas.aziro.com/docs/assistants/) and try a [query](https://atlas.aziro.com/docs/mcp/) for a function you know.
 
-The website source is in `src/`; the Markdown guides are in `content/docs/`. Install the locked dependencies with `npm ci`, then run `npm run build` after changing website or guide content. Commit the generated `index.html`, `docs/`, and `assets/` files along with the source changes.
+## What's new in 0.1.60
+
+Older setup instructions could give Claude and Codex different guidance. Atlas now refreshes recognized instructions together. When a folder contains several projects, Atlas uses a clear checkout path or asks which project to search. Reconnect open clients after upgrading.
+
+A definition can still show older code after an edit, especially in a linked worktree. Verify the changed line in the file and follow the [troubleshooting steps](https://atlas.aziro.com/docs/upgrade/#triage) if results disagree.
+
+[Release history](https://atlas.aziro.com/docs/upgrade/#releases) · [Report a problem](https://github.com/aziron-ai/atlas/issues)
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+This documentation site is covered by the [Apache License 2.0](LICENSE). See the license included with your Atlas download for the executable's terms.

@@ -14,6 +14,9 @@ import { Command, CopyCommand, ProseSection, Bullets, Callout, sectionId, RELEAS
 import { DOC_COMPONENTS } from "./docs/pages.js";
 import KnobCatalogue from "./docs/knob-catalogue.jsx";
 import packageMetadata from "../package.json";
+import upgradeGuide from "../content/docs/upgrade.md";
+import upgradeStyle from "./docs/upgrade.css";
+import { renderUpgrade, activateUpgrade } from "./docs/upgrade-guide.mjs";
 
 
 const PRODUCT_NAV = [
@@ -987,7 +990,7 @@ const DOC_PAGES = [
   { slug: "service", label: "Dashboard and API", summary: "Run the local service, dashboard, and HTTP MCP." },
   { slug: "configuration", label: "Configuration", summary: "Database, limits, security, and precedence." },
   { slug: "teams", label: "One Atlas for a team", summary: "Shared service, tokens, identity, fleet connect and devices." },
-  { slug: "upgrade", label: "Upgrade and uninstall", summary: "Update safely or remove Atlas and local data." },
+  { slug: "upgrade", label: "Upgrade and recovery", summary: "Update Atlas, check your index, troubleshoot and roll back." },
   { slug: "troubleshooting", label: "Troubleshooting", summary: "Diagnose installs, stale indexes, locks, and MCP." },
   { slug: "privacy", label: "Privacy and data", summary: "Understand local storage and network boundaries." },
   { slug: "languages", label: "Languages and formats", summary: "Capability levels across code and content." },
@@ -1168,22 +1171,22 @@ function DocsPage({ slug, data }) {
             <Command>{`brew tap aziron-ai/atlas\nbrew install --cask atlas`}</Command>
           </ProseSection>
           <ProseSection title="npm (public registry)">
-            <p>Use npm when Atlas should install through an existing Node toolchain or CI pipeline. The public package needs no registry configuration or GitHub token:</p>
+            <p>Use Node.js 18 or later. The <a className="text-link" href="https://www.npmjs.com/package/@aziron/atlas">public npm package</a> works without a GitHub token. For a global install, run these commands.</p>
             <Command>{`npm install -g @aziron/atlas\natlas version`}</Command>
             <p>To pin a version, check which release npm serves first. If it is behind the version you need, use a <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest">release archive</a> or wait for the registry to catch up.</p>
             <Command>{"npm view @aziron/atlas version"}</Command>
             <p>Once npm lists {RELEASE}, you can pin it for reproducible installs.</p>
             <Command>{`npm install -g @aziron/atlas@${RELEASE}`}</Command>
-            <h3>Installing a Binary You Already Have</h3>
-            <p>Offline, behind a TLS-intercepting proxy, or with a binary you built or verified yourself, point <code>ATLAS_BINARY</code> at it:</p>
-            <Command>{`ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas`}</Command>
-            <p><strong>Since 0.1.55</strong> postinstall honours it. It checks that the path exists, is a file, is executable, and that <code>atlas version</code> prints an Atlas version line within 30 seconds, then copies the binary into the package, replacing any earlier copy. It makes no request to the release host and never falls back to a download: an invalid path fails the install with a message that names the problem. A relative path resolves against the directory you ran <code>npm</code> from. <code>ATLAS_SKIP_DOWNLOAD=1</code> makes postinstall do nothing and takes precedence over <code>ATLAS_BINARY</code>. <code>checksums.txt</code> covers the release archives, not a binary you supply, so verify that binary yourself (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/151" target="_blank" rel="noreferrer">#151</a>).</p>
+            <h3>Install for one project</h3>
+            <p>Run these commands in the project root. Use the local executable for the rest of the checks so another version on your path cannot take precedence.</p>
+            <Command>{"npm install --save-dev @aziron/atlas@latest\n./node_modules/.bin/atlas version"}</Command>
+            <p>On Windows, use <code>.\node_modules\.bin\atlas.cmd</code>. For an existing installation, <a className="text-link" href="#docs/upgrade">check and back up your index first</a>.</p>
+            <h3>Use an existing download</h3>
+            <p>If you already have a trusted executable, verify its origin and checksum before you install it. Supply its full path to npm.</p>
+            <Command>{"ATLAS_BINARY=/absolute/path/to/atlas npm install -g @aziron/atlas"}</Command>
+            <p>If the install fails, check the file's path, permissions and version. Clear any <code>ATLAS_SKIP_DOWNLOAD</code> setting before retrying this method.</p>
             <h3>GitHub Packages alternative</h3>
-            <p>For existing organization CI that uses <code>@aziron-ai/atlas</code>, choose a version available in its GitHub Packages registry. Use <code>@aziron/atlas</code> from the public npm registry for Atlas {RELEASE}.</p>
-            <Command>{`npm config set @aziron-ai:registry https://npm.pkg.github.com\nnpm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN\nnpm install -g @aziron-ai/atlas\natlas version`}</Command>
-            <Callout kind="tip" label="Simpler path">
-              <p>If you do not need npm specifically, Homebrew is the simpler path.</p>
-            </Callout>
+            <p>Some organizations use the older <code>@aziron-ai/atlas</code> package on GitHub Packages. For the current release, install <code>@aziron/atlas</code> from the public npm registry.</p>
           </ProseSection>
           <ProseSection title="Release Archives">
             <p>Use a release archive when no package manager is available, on air-gapped hosts, or when you need to pin and checksum exact bytes. Choose the current version and platform from <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>:</p>
@@ -1196,7 +1199,7 @@ function DocsPage({ slug, data }) {
           </ProseSection>
           <ProseSection title="Automatic Updates">
             <p>Automatic updates are on by default for supported Homebrew and global public npm installations. Run <code>atlas update status</code> to check your settings.</p>
-            <p>Starting with 0.1.58, <code>atlas update apply</code> runs your package manager directly. Use <code>--yes</code> to skip the confirmation prompt. See <a className="text-link" href="#docs/upgrade">Upgrade and Uninstall</a> for the one-time upgrade from an older version.</p>
+            <p>Starting with 0.1.58, <code>atlas update apply</code> runs your package manager directly. Use <code>--yes</code> to skip the confirmation prompt. See <a className="text-link" href="#docs/upgrade">Upgrade and recovery</a> for backup, verification and rollback instructions.</p>
           </ProseSection>
           <ProseSection title="Post-Install: Assistant Bootstrap">
             <p>Homebrew and npm installations run <code>atlas bootstrap</code> after install. Bootstrap registers Atlas as an MCP server and installs the atlas-first skill and CLAUDE.md directive for every detected assistant (Claude desktop and CLI, Codex, Copilot, Cursor, Gemini). It is idempotent — safe to run repeatedly and from a package post-install hook. Inspect the proposed changes at any time without writing anything:</p>
@@ -1906,7 +1909,7 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
         <>
           <p className="docs-lead">Atlas publishes benchmark results for accuracy, token use, latency, language compatibility, and agent workflows. Use this page to interpret those numbers correctly — every result is a dated measurement under stated conditions, not a general guarantee.</p>
           <p><a className="text-link" href="https://atlas.aziro.com/#benchmarks" target="_blank" rel="noreferrer">Open the Atlas benchmark explorer</a></p>
-          <p>What 0.1.55 adds to the evidence, a labelled relevance benchmark with a regression gate and the multi-language agent benchmark, is summarised in the <a className="text-link" href="#docs/upgrade">0.1.55 release notes</a>.</p>
+          <p>Version 0.1.55 added relevance tests and a benchmark for assistants working across languages.</p>
           <ProseSection title="How to Read a Result">
             <p>Work through this checklist before comparing tools or quoting a number — a result you cannot place in it is not evidence:</p>
             <ol className="docs-list numbered">
@@ -2065,175 +2068,26 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
               <li>Run <code>atlas doctor</code>.</li>
               <li>Attempt migration, lexical rebuild, or reindex first.</li>
             </ol>
-            <p>Delete local Atlas data only when a complete reset is intended. For the removal procedure itself, see <a className="text-link" href="#docs/upgrade">Upgrade and Uninstall</a>. For index behavior and reindex options, see <a className="text-link" href="#docs/indexing">Indexing and Reindexing</a>; for assistant wiring, see <a className="text-link" href="#docs/assistants">AI Assistant Setup</a>; for knob provenance, see <a className="text-link" href="#docs/configuration">Configuration</a>.</p>
-          </ProseSection>
-        </>
-      );
-    case "upgrade":
-      return (
-        <>
-          <p className="docs-lead">Upgrade the binary through the channel you installed with, then run the post-upgrade sequence — the binary and the on-disk data have separate version contracts, and skipping the sequence is the most common source of post-upgrade drift.</p>
-          <ProseSection title="Managed Updates in 0.1.58">
-            <p>Automatic updates are on by default for supported Homebrew and global public npm installations. <code>atlas update apply</code> runs the package manager directly and asks for confirmation. Pass <code>--yes</code> to skip the prompt. Explicit updates also work when automatic updates are set to off or notify.</p>
-            <Command>{`atlas update status\natlas update apply`}</Command>
-            <h3>Upgrade from an older version</h3>
-            <p>Run your package manager once to install 0.1.58 or later. For Homebrew with the Atlas tap already added:</p>
-            <Command>{`brew update\nbrew upgrade --cask atlas\natlas version`}</Command>
-            <p>For public npm:</p>
-            <Command>{`npm install -g @aziron/atlas@latest\natlas version`}</Command>
-          </ProseSection>
-          <ProseSection title="What's New in 0.1.55">
-            <p>Atlas 0.1.55 is a correctness and trust release. A dirty working tree gets a snapshot of its own, every repo-scoped answer says how fresh it is, <code>code_query</code> refuses rather than cite code that does not carry the question, and qualified, case-exact and cross-file names resolve the same way on every surface. There is no schema change. Each item links to its public issue, where the before-and-after evidence is posted.</p>
-            <p><strong>Store compatibility.</strong> No schema change. A dirty snapshot is stored as <code>&lt;sha&gt;+dirty:&lt;tree_hash&gt;</code> in the existing <code>commit_sha</code> column, so an older binary can still open a store 0.1.55 wrote (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/65" target="_blank" rel="noreferrer">#65</a>). Some improvements are written when a file is indexed: import bindings and Go import resolution (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/126" target="_blank" rel="noreferrer">#126</a>), cross-file type provenance for Scala, PHP and Java (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/21" target="_blank" rel="noreferrer">#21</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/24" target="_blank" rel="noreferrer">#24</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/34" target="_blank" rel="noreferrer">#34</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/137" target="_blank" rel="noreferrer">#137</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/139" target="_blank" rel="noreferrer">#139</a>) and image text (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/26" target="_blank" rel="noreferrer">#26</a>). An existing snapshot shows them after one <code>atlas index --reindex</code>.</p>
-            <h3>Resolution and Provenance</h3>
-            <Bullets>
-              <li><strong>Owner-qualified names.</strong> <code>explain Module._findPath</code> and the MCP <code>symbol</code> default view now find the method that <code>callers</code> finds; <code>Widget.prototype.render</code> keeps its prototype owner; a Go <code>util.Helper</code> is checked against the package clause and fails closed when two directories answer to it. Each explain definition names its <code>owner</code>, and an unknown owner never widens to the bare name (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/150" target="_blank" rel="noreferrer">#150</a>).</li>
-              <li><strong>Case twins stay apart.</strong> In case-sensitive languages a name binds only to its exact spelling, so Go's <code>newEntry()</code> calling <code>NewEntry()</code> no longer binds to itself, and an answer no longer depends on which spelling was asked first. PowerShell, SQL, Fortran, PHP, Pascal/Delphi, Apex and VB keep folding case (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/125" target="_blank" rel="noreferrer">#125</a>).</li>
-              <li><strong>Impact parity.</strong> The in-memory impact walk follows heritage and proven references like the store walk (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/136" target="_blank" rel="noreferrer">#136</a>). Go package variables in a flat-layout module (the package at the module root) bind on <code>impact</code>, focused <code>export</code> and <code>export --all</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/142" target="_blank" rel="noreferrer">#142</a>).</li>
-              <li><strong>Scala, PHP and Java type scope.</strong> An index-time resolver stamps the declaring file of a type use from the file's package and imports, failing closed when ambiguous, so <code>export</code> and <code>impact</code> keep cross-file type uses. Scala universal <code>apply</code> binds to its class; Java return, field and annotation element types become references; PHP class constants, static properties, container and event rows prove their class (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/21" target="_blank" rel="noreferrer">#21</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/24" target="_blank" rel="noreferrer">#24</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/34" target="_blank" rel="noreferrer">#34</a>). Scala import selectors resolve by Scala's lookup order and gain <code>resolved_path</code> only when exactly one file declares the target under a verified package clause; <code>import a.B, c.&#123;D, E&#125;</code> no longer runs together (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/137" target="_blank" rel="noreferrer">#137</a>).</li>
-              <li><strong>Go and Python import bindings.</strong> <code>from X import A, B</code> keeps one edge per statement: binding rows are marked <code>import_binding</code> / <code>import_module</code> and fold onto the module edge in <code>export</code>. Parenthesized imports are read from the syntax tree, and <code>from . import foo</code> stores <code>.foo</code>. Go imports resolve through <code>go.mod</code> (nested modules and in-repo <code>replace</code> directives included) to the package directory, and a delta refreshes that when a package directory or <code>go.mod</code> changes (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/126" target="_blank" rel="noreferrer">#126</a>).</li>
-              <li><strong>PHP use-imports and anonymous classes.</strong> <code>use</code> clauses are read from the syntax tree per namespace region, one row per clause, so grouped and aliased imports (<code>use App\Events\Shipped as ShippedEvent</code>) prove their class and <code>use function</code> / <code>use const</code> never resolve to a class (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/139" target="_blank" rel="noreferrer">#139</a>). Anonymous-class heritage belongs to the method or function that constructs the class; at file top level it keeps the module-scope identity (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/138" target="_blank" rel="noreferrer">#138</a>).</li>
-              <li><strong>More languages.</strong> Ruby <code>class Child &lt; Base</code> follows Ruby constant lookup to a base in another directory (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/120" target="_blank" rel="noreferrer">#120</a>); a call inside a <code>.rake</code> task binds to a same-file <code>def</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/32" target="_blank" rel="noreferrer">#32</a>); a call from an anonymous <code>test()</code> / <code>it()</code> callback counts as coverage and lists the test in <code>impacted_tests</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/6" target="_blank" rel="noreferrer">#6</a>). A Go package-level initializer (<code>var std = New()</code>) is a call edge, writes are <code>mutation: true</code> rows that <code>refs --mutations</code> (alias <code>--writes</code>) and the MCP <code>symbol</code> tool's <code>mutations</code> parameter list, and <code>declared_type</code> is inferred (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/55" target="_blank" rel="noreferrer">#55</a>).</li>
-              <li><strong>Call extraction.</strong> Rust gets a syntax-tree call extractor with scope-aware receiver typing; C++ types receivers from locals, parameters, fields and factories, and JavaScript/TypeScript from casts, <code>new</code>, field chains and class property types; a Python constructor call is typed as its class; Kotlin constructors are indexed, and Java, Kotlin and C# share the inline-constructor tie-break. <code>callers</code> answers lead with <code>caller_names</code>, mark a <code>--limit</code> page <code>truncated</code>, and take <code>--brief</code>.</li>
-              <li><strong>Routes.</strong> <code>mock.patch</code> targets and mock receivers never become HTTP routes or consumers (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/131" target="_blank" rel="noreferrer">#131</a>); Go, Python, Java and JavaScript consumers read the URL from the call's own argument, not an earlier string on the same line (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/161" target="_blank" rel="noreferrer">#161</a>).</li>
-            </Bullets>
-            <h3>Freshness</h3>
-            <Bullets>
-              <li><strong>Dirty working trees are their own snapshots.</strong> Uncommitted edits or untracked indexable files index as <code>&lt;sha&gt;+dirty</code> (with a <code>tree_hash</code>) instead of overwriting the clean snapshot of that commit. <code>status</code>, <code>history</code>, <code>snapshots list</code>, <code>snapshot-diff</code> and the index JSON show the label. A superseded dirty snapshot of the same commit is retired by retention, so edit churn cannot evict commit history (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/65" target="_blank" rel="noreferrer">#65</a>).</li>
-              <li><strong>Every answer says how fresh it is.</strong> Repo-scoped answers on the CLI, MCP and HTTP carry <code>indexed_sha</code>, <code>head_sha</code>, <code>dirty</code>, <code>stale</code> and <code>stale_reason</code> (<code>head_moved</code>, <code>working_tree_dirty</code>, <code>working_tree_changed</code>, <code>working_tree_reverted</code>), stamped before the output budget is applied. When git cannot answer, <code>stale</code> is omitted, never reported as fresh. Plain output opens with a <code>stale:</code> line (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/59" target="_blank" rel="noreferrer">#59</a>).</li>
-              <li><strong>Refreshes are announced.</strong> A stale answer from a daemon says <code>refresh: "started"</code> with <code>refresh_target</code>; answers from the refreshed snapshot in the next 10 minutes say <code>refresh: "completed"</code> with <code>refresh_snapshot</code> and <code>refreshed_at</code>. A clean tree says <code>refresh: "none"</code>. An in-place rebuild moves <code>indexed_at</code> and stops older cached answers from replaying (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/62" target="_blank" rel="noreferrer">#62</a>).</li>
-              <li><strong>One-shot commands do not queue work they cannot finish.</strong> A stale one-shot CLI answer says <code>refresh: "none"</code> and <code>refresh_skipped: "one_shot"</code>. <code>ATLAS_ONESHOT_REFRESH=sync</code> re-indexes a git-stale repo before answering, bounded by <code>ATLAS_ONESHOT_REFRESH_TIMEOUT</code> (10 s) (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/141" target="_blank" rel="noreferrer">#141</a>).</li>
-            </Bullets>
-            <h3>code_query and Context</h3>
-            <Bullets>
-              <li><strong>Relevance gate.</strong> With <code>require_citations: true</code>, an answer whose citations do not carry what the question names is refused: <code>status: "insufficient"</code>, <code>reason: "citations_below_relevance_floor"</code>, a <code>relevance</code> block naming the missing terms, and up to 5 candidates as <code>low_confidence_hits</code>, never as citations. On a grounded answer, keyword-only citations that matched only generic words move to <code>low_confidence_hits</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/60" target="_blank" rel="noreferrer">#60</a>). Under the same flag, trimming to <code>max_tokens</code> keeps at least one citation or refuses with <code>budget_exceeded</code>, naming the budget that would fit (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/160" target="_blank" rel="noreferrer">#160</a>).</li>
-              <li><strong>Evidence inside large functions.</strong> When a body is longer than its stored excerpt, <code>code_query</code> and <code>context</code> re-read the lines that match the question from the file (only when its hash matches the index): signature, up to 4 windows and the closing line, with explicit <code>// ... elided N lines (La-Lb) ...</code> markers and a <code>metadata.body_elision</code> record. Citations keep their real range (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/156" target="_blank" rel="noreferrer">#156</a>).</li>
-              <li><strong>One <code>detail</code> table.</strong> <code>--detail x</code>, <code>?detail=x</code> and MCP <code>detail: "x"</code> all mean <code>xhigh</code>; the MCP schema's <code>detail</code> enum lists every accepted spelling. The OpenAPI document now declares every query parameter the <code>/api/v1</code> handlers read: 245 on 73 operations, up from 58 (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/146" target="_blank" rel="noreferrer">#146</a>).</li>
-              <li><strong>Context companions are resolved.</strong> Callers and callees come from resolved call edges and import provenance, so a Python builtin <code>type()</code> is no longer labelled the callee of a same-named method (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/162" target="_blank" rel="noreferrer">#162</a>), and a review context ranks the seed's own edges first with quotas for callers, callees, references, imports and tests (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/75" target="_blank" rel="noreferrer">#75</a>).</li>
-            </Bullets>
-            <h3>Observability</h3>
-            <Bullets>
-              <li><code>stats</code> names its four count projections and checks seven invariants between them; <code>graph.edge_binding</code> accounts for every edge row and counts <code>multi_bound_rows</code> instead of assuming one target per row (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/14" target="_blank" rel="noreferrer">#14</a>).</li>
-              <li><code>stats</code>, <code>atlas status</code> (local and server mode), MCP <code>status</code> and <code>/api/v1/status</code> carry a <code>telemetry</code> block, so <code>--read-only</code> says <code>unavailable_read_only</code> with a remedy instead of leaving fields out (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/154" target="_blank" rel="noreferrer">#154</a>).</li>
-              <li><code>status --repo &lt;path|org/name|repo_id&gt;</code> scopes the whole report to that repo and refuses an unknown one exactly as <code>stats</code> does (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/155" target="_blank" rel="noreferrer">#155</a>).</li>
-              <li>The Command Center's <strong>Indexed symbols</strong> tile shows the same totals as Workspace and a dash until the first frame; <strong>Graph edges</strong> is now <strong>Indexed edges</strong> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/158" target="_blank" rel="noreferrer">#158</a>).</li>
-              <li>Stack frames resolve by their coordinate on <code>atlas logsites resolve</code> and the Resolve page (Go, Node, Python, Java/Kotlin, C#, Ruby), and a miss says which miss: <code>unsupported_frame_format</code>, <code>frame_file_not_indexed</code>, <code>frame_symbol_not_found</code> and the ambiguous cases (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/163" target="_blank" rel="noreferrer">#163</a>).</li>
-            </Bullets>
-            <h3>Store and CLI</h3>
-            <Bullets>
-              <li><strong><code>--read-only</code> follows a live writer.</strong> It reads the WAL once a writer appears, refuses a store another Atlas moved to a different schema (<code>store_superseded</code>), and leaves a quiescent store byte-identical. The WAL is bounded and truncated after an index even with a reader attached, <code>index --reindex</code> heals crash residue, and readiness checks the graph tables (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/130" target="_blank" rel="noreferrer">#130</a>).</li>
-              <li>Telemetry retention is atomic, so one-shot commands keep <code>resource_samples</code> at its cap (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/67" target="_blank" rel="noreferrer">#67</a>), and <code>snapshots prune --dry-run</code> opens no telemetry sink (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/133" target="_blank" rel="noreferrer">#133</a>).</li>
-              <li>The <code>eco</code> and <code>balanced</code> profiles also bound SQLite residency (mmap window, write cache, read-pool cache) with two new knobs; <code>status --repo</code> probes that repo's watch lock; <code>ATLAS_INDEX_WORKERS</code> set in <code>settings.json</code> is honoured (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/127" target="_blank" rel="noreferrer">#127</a>). A tier set in <code>settings.json</code> reports <code>reason: settings</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/129" target="_blank" rel="noreferrer">#129</a>).</li>
-              <li><strong>A new commit costs what it changed.</strong> The lexical sidecar carries forward per snapshot, and the shapes that used to rebuild the whole graph (JS/TS or Python adds and deletes, Go file deletion, C/C++/Rust edits) run on the SQL delta path: a one-line TensorFlow edit went from 1,528 MB / 36 s to 529 MB / 13 s (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/128" target="_blank" rel="noreferrer">#128</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/118" target="_blank" rel="noreferrer">#118</a>).</li>
-            </Bullets>
-            <h3>Search and Analytics Determinism</h3>
-            <Bullets>
-              <li><strong>Equal scores have one order:</strong> score, then path, name, kind, signature, line and end line. Fresh indexes, any <code>--workers</code> count and a delta return the same page, and a large low-scoring tie can no longer push a higher-scored row off it (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/135" target="_blank" rel="noreferrer">#135</a>).</li>
-              <li><strong>Communities are a function of content:</strong> canonical node order, ties to the canonically first node, ids by size then first member, isolated singletons flagged (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/149" target="_blank" rel="noreferrer">#149</a>).</li>
-              <li><strong>Graph health:</strong> <code>hubs</code> never ranks degree-zero symbols and reports <code>eligible</code>, <code>excluded_isolated</code>, <code>ranking</code> and <code>warnings</code>; <code>stats</code> and <code>report</code> add <code>isolated_ratio</code>, <code>connected_components</code>, <code>largest_component</code>, the community split, relation coverage by language and kind, and the <code>isolated_majority</code> / <code>fragmented_communities</code> warnings (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/45" target="_blank" rel="noreferrer">#45</a>).</li>
-              <li>A search whose only hits are hidden locals returns a clean empty result with no false <code>degraded</code> flag (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/64" target="_blank" rel="noreferrer">#64</a>).</li>
-            </Bullets>
-            <h3>Images</h3>
-            <Bullets>
-              <li>The text an image file carries is indexed and searchable: PNG text chunks (including XMP) and EXIF, JPEG EXIF/XMP/IPTC/comments, TIFF text tags, WebP EXIF/XMP and GIF comments, plus format and size. Reading pixels needs OCR, which is now opt-in through <code>ATLAS_IMAGE_OCR_CMD</code>, and every image entry states its <code>ocr_status</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/26" target="_blank" rel="noreferrer">#26</a>).</li>
-            </Bullets>
-            <h3>Workspaces</h3>
-            <Bullets>
-              <li><strong>Unowned checkouts reuse an index.</strong> A linked worktree, another clone or a worktree of a bare clone is served by an existing index when its git identity matches and its HEAD and working-tree state equal that repo's latest snapshot. Same identity with different content is refused (<code>content_differs</code>); several equal checkouts are <code>ambiguous_repo</code> with <code>candidates[]</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/42" target="_blank" rel="noreferrer">#42</a>).</li>
-              <li><strong>Windows roots.</strong> MCP roots such as <code>file:///C:/…</code>, VS Code's <code>file:///c%3A/…</code>, UNC paths and plain <code>C:\</code> paths resolve, and match without regard to case or separators. Verified by tests on macOS; a run on Windows is still pending (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/72" target="_blank" rel="noreferrer">#72</a>).</li>
-              <li><strong>Refusals name their source:</strong> <code>scope_source</code> (<code>workspace</code>, <code>cwd</code>, <code>roots</code>, <code>launch_roots</code>), <code>roots_tried[]</code> for a roots-only miss, and <code>searched_stores</code> with a <code>checkout</code> diagnosis (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/72" target="_blank" rel="noreferrer">#72</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/42" target="_blank" rel="noreferrer">#42</a>).</li>
-            </Bullets>
-            <h3>Benchmarks</h3>
-            <Bullets>
-              <li><strong>Relevance benchmark and gate.</strong> 216 frozen, labelled natural-language queries over three pinned corpora (cJSON, leveldb with requests, vuejs/core) score precision@k, MRR, recall@10, entity-first routing and 36 generic-term adversaries, and 159 thresholds gate regressions. No ranking code changed; the baseline findings are filed as follow-ups (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/44" target="_blank" rel="noreferrer">#44</a>).</li>
-              <li><strong>Multi-language agent benchmark.</strong> Across Go, Python, C, JavaScript, TypeScript, Java, C++ and Rust, with Claude and with Codex, Atlas beats both the no-tool baseline and graphify on accuracy and on tokens in all 16 agent-language cells. See <a className="text-link" href="#docs/benchmarks">Benchmarks</a>.</li>
-            </Bullets>
-            <h3>Behaviour Changes to Know About</h3>
-            <Bullets>
-              <li><strong>Uncommitted edits cost a new-commit delta.</strong> An edit to a dirty tree now takes the O(change) new-commit path (copy forward, then retire the superseded dirty snapshot) instead of rewriting in place, so watch mode on a large repo pays roughly what a new commit costs. <code>ATLAS_INDEX_DIRTY_IDENTITY=0</code> restores the old labelling (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/65" target="_blank" rel="noreferrer">#65</a>).</li>
-              <li><strong>OCR is no longer an implicit <code>tesseract</code>.</strong> A <code>tesseract</code> on PATH used to run on every image. Now pixel text is not indexed unless you set <code>ATLAS_IMAGE_OCR_CMD="tesseract - stdout"</code>, and an image without OCR says <code>ocr: off</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/26" target="_blank" rel="noreferrer">#26</a>).</li>
-              <li><strong>Search tie order is by path.</strong> Equal-score hits come back in path order, and the SQL fallback orders hits within one file by line, not by name (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/135" target="_blank" rel="noreferrer">#135</a>).</li>
-              <li><strong>Shorter hub lists; isolates out of the report.</strong> Hub lists are shorter on sparse graphs (the dashboard's hub card shows fewer rows), the report lists only clusters and counts isolated symbols in its summary, and community partitions differ from previously recorded output (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/45" target="_blank" rel="noreferrer">#45</a>, <a className="text-link" href="https://github.com/aziron-ai/atlas/issues/149" target="_blank" rel="noreferrer">#149</a>).</li>
-              <li><strong>One-shot CLI commands never refresh in the background.</strong> Run <code>atlas index</code>, or set <code>ATLAS_ONESHOT_REFRESH=sync</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/141" target="_blank" rel="noreferrer">#141</a>).</li>
-              <li><strong><code>code_query</code> may answer <code>insufficient</code>.</strong> With <code>require_citations: true</code>, a question the index does not carry is refused where it used to get <code>ok</code> with name-overlap citations; branch on <code>reason</code> (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/60" target="_blank" rel="noreferrer">#60</a>).</li>
-              <li><strong>MCP <code>report</code> sections are objects.</strong> The <code>hubs</code> and <code>communities</code> sections are now the whole <code>atlas hubs</code> / <code>atlas communities</code> answers, not bare arrays (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/45" target="_blank" rel="noreferrer">#45</a>).</li>
-              <li><strong>False case-twin edges are gone.</strong> On logrus, <code>export --all --max-nodes 0</code> loses 15 false <code>calls</code> edges (762 to 747) and gains 2 true <code>references</code> edges; caller accuracy is unchanged (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/125" target="_blank" rel="noreferrer">#125</a>).</li>
-              <li><strong>Same identity, different content is refused.</strong> A checkout that shares a repo's git identity but sits at another commit or has uncommitted edits is refused rather than served stale line numbers (<a className="text-link" href="https://github.com/aziron-ai/atlas/issues/42" target="_blank" rel="noreferrer">#42</a>).</li>
-            </Bullets>
-            <h3>New and Changed Settings</h3>
-            <div className="docs-table-wrap"><table><thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
-              <tr><td><code>ATLAS_FRESHNESS_TTL</code></td><td><code>2s</code></td><td>How long one working-tree probe answers for a repo when an answer is stamped with <code>indexed_sha</code>, <code>head_sha</code>, <code>dirty</code> and <code>stale</code> (stretched to 5× a slow probe, at most 30 s); <code>0</code> probes on every answer</td></tr>
-              <tr><td><code>ATLAS_FRESHNESS_PROBE</code></td><td>on</td><td><code>0</code>/<code>off</code> stops probing; every answer then reports <code>head_sha: "unknown"</code> and omits <code>stale</code></td></tr>
-              <tr><td><code>ATLAS_INDEX_DIRTY_IDENTITY</code></td><td>on</td><td>Index a dirty working tree into its own <code>&lt;sha&gt;+dirty</code> snapshot; <code>0</code>/<code>off</code> restores in-place labelling</td></tr>
-              <tr><td><code>ATLAS_IMAGE_OCR_CMD</code></td><td>unset</td><td>Opt-in OCR: a command (no shell) that reads one image on stdin and prints its text, e.g. <code>tesseract - stdout</code>; 30 s per image</td></tr>
-              <tr><td><code>ATLAS_ONESHOT_REFRESH</code></td><td><code>off</code></td><td>What a one-shot CLI command does about a stale repo: <code>off</code> reports it, <code>sync</code> re-indexes before answering</td></tr>
-              <tr><td><code>ATLAS_ONESHOT_REFRESH_TIMEOUT</code></td><td><code>10s</code></td><td>Bound on one synchronous refresh; past it the answer reports <code>refresh_skipped: "budget_exceeded"</code> and nothing is persisted</td></tr>
-              <tr><td><code>ATLAS_SQLITE_CACHE_SIZE</code></td><td><code>64MiB</code> (<code>16MiB</code> eco)</td><td>Page cache of the SQLite write handle; outside the Go heap and <code>ATLAS_MEMORY_LIMIT</code></td></tr>
-              <tr><td><code>ATLAS_SQLITE_READ_CACHE_SIZE</code></td><td><code>16MiB</code></td><td>Page cache of each read-pool connection; the tiers never move it</td></tr>
-              <tr><td><code>ATLAS_MMAP_SIZE</code> (changed)</td><td><code>512MiB</code> read (<code>256MiB</code> balanced, <code>64MiB</code> eco)</td><td>The read pool maps the tier's window, and the write handle maps the whole database when it fits that window and none of it otherwise</td></tr>
-            </tbody></table></div>
-            <p>The full catalogue, with types and liveness, is on <a className="text-link" href="#docs/configuration">Configuration</a>.</p>
-          </ProseSection>
-          <ProseSection title="What changed in 0.1.60">
-            <p>Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including recognized older copies. If the assistant opens a folder with several repositories, Atlas uses a clear checkout hint or lists the possible workspaces.</p>
-            <p>Run <code>atlas bootstrap --review</code> after upgrading to refresh your integration and review permissions. Reconnect Atlas or restart the client to load the new server in open chats.</p>
-            <p>After an edit, a definition may still reflect the previous version. Repeated edits in a linked worktree can also leave definitions stale. Check the current line with a text query or refresh the index in the intended checkout.</p>
-          </ProseSection>
-          <ProseSection title="What changed in 0.1.59">
-            <p>Atlas can return definitions or matching lines through a single <code>code_query</code> pipeline. Supply the checkout root so a linked worktree can answer from its own edits. Large indexes also handle cyclic C++ aliases and use disk space for SQLite sorts.</p>
-            <p>After upgrading, start a new assistant session to load the updated tools. If you need to review client permissions, run <code>atlas bootstrap --review</code>.</p>
-          </ProseSection>
-          <ProseSection title="Upgrade per Channel">
-            <p>Use the same channel you installed from (see <a className="text-link" href="#docs/installation">Installation</a>).</p>
-            <p>With supported Homebrew or public npm installs on 0.1.58 or later, run <code>atlas update apply --yes</code> to update without a prompt. The next invocation uses the updated binary.</p>
-            <p>Pin a version for reproducible automation:</p>
-            <Command>{`npm install -g @aziron/atlas@${RELEASE}`}</Command>
-            <p>For an existing GitHub Packages install, select a version available in that registry. Use the public package <code>@aziron/atlas</code> for Atlas {RELEASE}.</p>
-            <p>For an archive install, download the matching binary archive from <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>, verify the checksum, replace the installed binary, and run <code>atlas version</code>.</p>
-          </ProseSection>
-          <ProseSection title="Post-Upgrade Sequence">
-            <p>Run these four commands after every upgrade. Each one closes a specific gap that a binary swap leaves open:</p>
-            <Command>{`atlas bootstrap\natlas migrate\natlas status --schema\natlas doctor --verify atlas`}</Command>
-            <Bullets>
-              <li><strong><code>atlas bootstrap</code></strong> refreshes the assistant glue: it re-registers Atlas as an MCP server and reinstalls the skill and CLAUDE.md directive for detected assistants, baking in the absolute binary path. It is idempotent — safe to run repeatedly.</li>
-              <li><strong><code>atlas migrate</code></strong> applies Atlas storage migrations to the database and reports the active contracts. Use <code>--all --root DIR</code> to migrate every <code>.atlas/atlas.db</code> under a directory.</li>
-              <li><strong><code>atlas status --schema</code></strong> reports the schema/index-format/lexical/MCP contract versions and per-repo snapshot format drift, so you can see whether existing snapshots match what the new binary expects.</li>
-              <li><strong><code>atlas doctor --verify atlas</code></strong> reports upgrade health and the schema/index contract state, and additionally checks binary drift — whether the <code>atlas</code> on PATH (what assistants launch via <code>command:"atlas"</code>) matches the binary you just upgraded.</li>
-            </Bullets>
-          </ProseSection>
-          <ProseSection title="Reading Doctor Output After an Upgrade">
-            <p>Act on what doctor reports rather than rebuilding preemptively. A clean report means the upgrade is complete. If doctor or status flags schema or index contract drift, run <code>atlas migrate</code> and re-check. If doctor reports the lexical sidecar needs rebuilding, use <code>atlas compact --rebuild-lexical</code> (see <a className="text-link" href="#docs/troubleshooting">Troubleshooting</a>). Run a full rebuild only when status, doctor, or the release notes require it:</p>
-            <Command>{`atlas index . --reindex`}</Command>
-          </ProseSection>
-          <ProseSection title="Before Downgrading">
-            <p>Back up the full <code>.atlas/</code> directory first. Do not assume an older binary can open a database already migrated by a newer release. Use a separate database (<code>--db</code>) for downgrade testing when possible.</p>
-          </ProseSection>
-          <ProseSection title="Uninstall">
-            <p>Remove Atlas in this order: assistant integrations first, then the package, then (only if intended) local data.</p>
-            <p><strong>1. Remove assistant integrations.</strong> <code>atlas uninstall</code> reverses <code>atlas bootstrap</code> across every assistant it provisions (Claude CLI and desktop, Cursor, Gemini, Codex, Copilot): it removes the atlas MCP server entry from each config, the atlas skill markdown, and the atlas-managed block in the global CLAUDE.md. Nothing else is touched — other MCP servers, unrelated config keys, and your own CLAUDE.md content outside the atlas markers are preserved. It is idempotent: re-running reports <code>absent</code> and writes nothing.</p>
-            <Command>{`atlas uninstall --dry-run\natlas uninstall`}</Command>
-            <p>If this machine is connected to a central Atlas server, also disconnect — <code>atlas disconnect</code> disconnects from the central Atlas and removes the capture hooks:</p>
-            <Command>{`atlas disconnect`}</Command>
-            <p><strong>2. Remove the package.</strong></p>
-            <Command>{`brew uninstall --cask aziron-ai/atlas/atlas   # Homebrew\nnpm uninstall -g @aziron/atlas                # public npm\nnpm uninstall -g @aziron-ai/atlas             # GitHub Packages\nsudo rm /usr/local/bin/atlas                  # manual binary`}</Command>
-            <p><strong>3. Remove local data — read first.</strong></p>
-            <Callout kind="warn" label="Local data survives the package">
-              <p>Package removal does not delete repository indexes. Every indexed repository keeps its <code>.atlas/</code> directory — index, settings, retrieval data, telemetry, and retained snapshots — until you remove it. Stop all Atlas processes and confirm the exact paths before deleting; removal is permanent.</p>
-            </Callout>
-            <p><code>atlas uninstall --purge</code> removes the <code>.atlas</code> index directories for you — the global <code>~/.atlas</code> and every registry-known repo’s <code>.atlas</code> — printing the blast radius and total reclaimed space first, and requiring confirmation (<code>--yes</code> to skip it, <code>--dry-run</code> to preview). To remove them by hand instead, per repository, after stopping all Atlas processes and verifying the path:</p>
-            <Command>{`rm -rf /absolute/path/to/repository/.atlas`}</Command>
-            <p>User-level data, only when all user-level Atlas data and installed Atlas skills should go:</p>
-            <Command>{`rm -rf "$HOME/.atlas"`}</Command>
-          </ProseSection>
-          <ProseSection title="Verify Removal">
-            <Command>{`command -v atlas || true`}</Command>
-            <p>Also inspect the assistant configuration locations listed in <a className="text-link" href="#docs/assistants">AI Assistant Setup</a> if a client was configured manually.</p>
+            <p>Delete local Atlas data only when a complete reset is intended. For the removal procedure itself, see <a className="text-link" href="#docs/upgrade">Upgrade and recovery</a>. For index behavior and reindex options, see <a className="text-link" href="#docs/indexing">Indexing and Reindexing</a>; for assistant wiring, see <a className="text-link" href="#docs/assistants">AI Assistant Setup</a>; for knob provenance, see <a className="text-link" href="#docs/configuration">Configuration</a>.</p>
           </ProseSection>
         </>
       );
     default:
       return null;
   }
+}
+
+function UpgradeGuide() {
+  const guide = useRef(null);
+  const markup = useMemo(() => ({ __html: renderUpgrade(upgradeGuide, RELEASE) }), []);
+  useEffect(() => activateUpgrade(guide.current.querySelector("[data-guide]"), true), []);
+  return (
+    <main id="docs-main" className="ug-app">
+      <style>{upgradeStyle}</style>
+      <a className="ug-back" href="#docs/getting-started">← Documentation</a>
+      <article data-testid="docs-article" ref={guide} dangerouslySetInnerHTML={markup} />
+    </main>
+  );
 }
 
 export function Documentation({ data, page = "getting-started" }) {
@@ -2270,6 +2124,7 @@ export function Documentation({ data, page = "getting-started" }) {
     <>
       <a className="skip-link" href="#docs-main">Skip to documentation</a>
       <ProductHeader version={data.version} active="docs" />
+      {selected.slug === "upgrade" ? <UpgradeGuide /> : (
       <main id="docs-main" className="docs-shell shell">
         <aside className="docs-sidebar" aria-label="Index of sheets">
           <div className="kicker mb-3">Index of sheets</div>
@@ -2376,6 +2231,7 @@ export function Documentation({ data, page = "getting-started" }) {
           </ol>
         </aside>
       </main>
+      )}
       <ProductFooter version={data.version} />
     </>
   );

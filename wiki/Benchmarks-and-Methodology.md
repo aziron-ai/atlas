@@ -7,7 +7,7 @@ general guarantee.
 
 [Open the Atlas benchmark explorer](https://atlas.aziro.com/#benchmarks)
 
-What 0.1.55 adds to the evidence, a labelled relevance benchmark with a regression gate and the multi-language agent benchmark, is summarised in the [0.1.55 release notes](Upgrade-and-Uninstall).
+Version 0.1.55 added relevance tests and a benchmark for assistants working across languages.
 
 ## How to Read a Result
 

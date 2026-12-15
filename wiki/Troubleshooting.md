@@ -194,7 +194,7 @@ run it when hardware, filesystem, or sync tooling is suspect. Recovery: restore
 5. Attempt migration, lexical rebuild, or reindex first.
 
 Delete local Atlas data only when a complete reset is intended. For the
-removal procedure itself, see [Upgrade and Uninstall](Upgrade-and-Uninstall). For index
+removal procedure itself, see [Upgrade and recovery](Upgrade-and-Uninstall). For index
 behavior and reindex options, see [Indexing and Reindexing](Indexing-and-Reindexing); for
 assistant wiring, see [AI Assistant Setup](AI-Assistant-Setup); for knob provenance,
 see [Configuration](Configuration).

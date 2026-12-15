@@ -11,7 +11,7 @@ export default function KnobCatalogue() {
   return (
     <>
       <ProseSection title="The Knob Catalogue">
-        <p>Every setting <code>atlas config</code> manages in 0.1.55, 122 in all, grouped by area. Under each setting is its type and whether a running daemon picks up a change without a restart: <code>live</code> means the knob is re-read per call or tick, <code>restart</code> means restart to apply it. A value is written in the syntax its environment variable accepts, in the environment, in <code>.atlas/settings.json</code> or with <code>atlas config set</code>. The settings new in 0.1.55 are listed in the <a className="text-link" href="#docs/upgrade">release notes</a>.</p>
+        <p>Every setting <code>atlas config</code> manages in 0.1.55, 122 in all, grouped by area. Under each setting is its type and whether a running daemon picks up a change without a restart: <code>live</code> means the knob is re-read per call or tick, <code>restart</code> means restart to apply it. A value is written in the syntax its environment variable accepts, in the environment, in <code>.atlas/settings.json</code> or with <code>atlas config set</code>.</p>
         <div className="docs-table-wrap"><table><thead><tr><th>Type</th><th>Syntax</th></tr></thead><tbody>
           <tr><td><code>bytes</code></td><td><code>5GiB</code>, <code>500MB</code>, or a plain integer</td></tr>
           <tr><td><code>int</code></td><td>a plain integer</td></tr>

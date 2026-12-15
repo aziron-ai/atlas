@@ -57,7 +57,7 @@ atlas uninstall
 ```
 
 Package removal does not automatically delete repository indexes. See
-[Upgrade and Uninstall](Upgrade-and-Uninstall) for explicit data-removal steps.
+[Upgrade and recovery](Upgrade-and-Uninstall) for safe uninstall and recovery steps.
 
 ## Shared and Connected Environments
 

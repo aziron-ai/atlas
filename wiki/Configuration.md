@@ -315,8 +315,7 @@ Every setting `atlas config` manages in 0.1.55, 122 in all, grouped by area.
 **Live** says whether a running daemon picks up a change without a restart:
 `yes` means the knob is re-read per call or tick, `no` means restart to apply
 it. A value is written in the syntax its environment variable accepts, in the
-environment, in `.atlas/settings.json` or with `atlas config set`. The
-settings new in 0.1.55 are listed in the [release notes](Upgrade-and-Uninstall).
+environment, in `.atlas/settings.json` or with `atlas config set`.
 
 | Type | Syntax |
 | --- | --- |
