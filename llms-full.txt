@@ -5,7 +5,7 @@
 > context queries (definition, callers, callees, imports, routes) in
 > single-digit milliseconds and tens of tokens. Benchmark (Benchmark &amp; field comparison — refreshed at fc3b875 (2026-08-05, shipped in v0.1.51)):
 > 3.17× fewer answer tokens than the graph tool, pooled over 7 repositories,
-> at caller-F1 0.865 vs 0.541. Version 0.1.60.
+> at caller-F1 0.865 vs 0.541. Version 0.1.61.
 >
 > This file inlines the complete consumer documentation. Canonical HTML pages
 > live at https://atlas.aziro.com/docs/<slug>/ ; the interactive site is at https://atlas.aziro.com/.
@@ -477,7 +477,7 @@ npm view @aziron/atlas version
 To pin this release for reproducible installs, specify the version.
 
 ```sh
-npm install -g @aziron/atlas@0.1.60
+npm install -g @aziron/atlas@0.1.61
 ```
 
 ### Install for one project
@@ -518,7 +518,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.60
+VERSION=0.1.61
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -544,7 +544,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.60, use Homebrew,
+distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
 public npm, or a release archive on Linux.
 
 ## Updates
@@ -3582,9 +3582,15 @@ By default the MCP process also watches the repository to keep the graph
 fresh (`--watch=false` or `ATLAS_NO_WATCH=1` to disable; `--watch-path` to
 watch a different path).
 
+## Read a search result
+
+In supported assistants, Atlas groups matching lines under each file. Use the line number next to a match to open its source. If you need the line that calls a function, include the exact call text and the file pattern in the same request. A definition can be in another file.
+
+A partial response can omit other matches. Narrow the search before concluding that something is missing. Scripts that require structured output can use the CLI with `--json`.
+
 ## Use a query pipeline
 
-Pass this object as the arguments to `code_query` in Atlas 0.1.60. Replace the
+Pass this object as the arguments to `code_query` in Atlas 0.1.61. Replace the
 workspace with the absolute root of the current checkout. For linked Git
 worktrees, use the worktree you are editing.
 
@@ -5635,7 +5641,7 @@ Open the specific checkout you want to search. Use `git rev-parse --show-topleve
 
 ### A definition is stale or a search returns no results
 
-A saved edit can take time to appear. On 0.1.60, later edits in a linked worktree can leave definitions stale. Confirm the current file and compare a text search with the symbol result. Replace `FindInvoice` with your own name.
+A saved edit can take time to appear. If you edit a linked worktree, verify the second saved change as well as the first. Check that the result points to that worktree. Confirm the current file and compare a text search with the symbol result. Replace `FindInvoice` with your own name.
 
 ```sh
 atlas code-query --query 'text literal "FindInvoice" | limit 5' --json
@@ -5669,7 +5675,7 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 
 ### Restore the matching version
 
-Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.59` only if 0.1.59 was your working version. Homebrew reinstall normally selects the current release.
+Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
 
 If you have a backup, copy the complete pre-upgrade `.atlas` folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.
 
@@ -5684,6 +5690,10 @@ Without a usable backup, keep the affected files separate. For a source-only pro
 [Report a problem](https://github.com/aziron-ai/atlas/issues) with the old and new versions, operating system, install channel, failed step, exact error and whether the checkout is linked. Remove private paths, repository names, source, tokens and personal data. Keep logs, configuration and backups private.
 
 ## Release history
+
+### 0.1.61
+
+Repeated searches in large projects could be slow, and an assistant could cite a definition when you asked for a specific call. Atlas now groups matching lines by file and improves searches in edited worktrees. Reconnect the assistant and check the exact text in the file you changed. Keep the existing index if the checks pass. [Release notes](https://github.com/aziron-ai/atlas/releases/tag/v0.1.61)
 
 ### 0.1.60
 

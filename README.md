@@ -51,11 +51,11 @@ atlas status
 
 Check that the project and saved index match your checkout. Review [assistant setup and permissions](https://atlas.aziro.com/docs/assistants/) and try a [query](https://atlas.aziro.com/docs/mcp/) for a function you know.
 
-## What's new in 0.1.60
+## What's new in 0.1.61
 
-Older setup instructions could give Claude and Codex different guidance. Atlas now refreshes recognized instructions together. When a folder contains several projects, Atlas uses a clear checkout path or asks which project to search. Reconnect open clients after upgrading.
+Supported assistants now group search matches by file and show line numbers. Include the exact text and the file pattern in one search when you need a precise citation. Atlas also checks repeated edits in linked worktrees.
 
-A definition can still show older code after an edit, especially in a linked worktree. Verify the changed line in the file and follow the [troubleshooting steps](https://atlas.aziro.com/docs/upgrade/#triage) if results disagree.
+Keep your existing indexes. Reconnect your assistant after upgrading, then check a familiar symbol and a recently saved change. If results disagree with the file, follow the [troubleshooting steps](https://atlas.aziro.com/docs/upgrade/#triage).
 
 [Release history](https://atlas.aziro.com/docs/upgrade/#releases) · [Report a problem](https://github.com/aziron-ai/atlas/issues)
 

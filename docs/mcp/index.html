@@ -74,8 +74,11 @@
 <p>HTTP, mounted on the local service at <code>POST /mcp</code>:</p>
 <pre><code>atlas serve --mcp</code></pre>
 <p><code>atlas mcp</code> can also serve HTTP directly with <code>--http 127.0.0.1:8765</code> (Streamable HTTP) or <code>--sse 127.0.0.1:8766</code> (legacy HTTP+SSE); set <code>ATLAS_API_TOKEN</code> to require <code>Authorization: Bearer</code> on either. With <code>--supervise</code>, Atlas runs as the supervised warm MCP gateway: it uses the workspace database, starts a background watch, and serves <code>code_query</code> first. By default the MCP process also watches the repository to keep the graph fresh (<code>--watch=false</code> or <code>ATLAS_NO_WATCH=1</code> to disable; <code>--watch-path</code> to watch a different path).</p>
+<h2>Read a search result</h2>
+<p>In supported assistants, Atlas groups matching lines under each file. Use the line number next to a match to open its source. If you need the line that calls a function, include the exact call text and the file pattern in the same request. A definition can be in another file.</p>
+<p>A partial response can omit other matches. Narrow the search before concluding that something is missing. Scripts that require structured output can use the CLI with <code>--json</code>.</p>
 <h2>Use a query pipeline</h2>
-<p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.60. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
+<p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.61. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
 <pre><code>{
   &quot;workspace&quot;: &quot;/absolute/path/to/checkout&quot;,
   &quot;allow_lazy_index&quot;: true,
@@ -150,7 +153,7 @@ atlas serve --mcp --addr 0.0.0.0:3099</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.60 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.61 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

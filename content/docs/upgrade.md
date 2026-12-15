@@ -136,7 +136,7 @@ Open the specific checkout you want to search. Use `git rev-parse --show-topleve
 
 ### A definition is stale or a search returns no results
 
-A saved edit can take time to appear. On 0.1.60, later edits in a linked worktree can leave definitions stale. Confirm the current file and compare a text search with the symbol result. Replace `FindInvoice` with your own name.
+A saved edit can take time to appear. If you edit a linked worktree, verify the second saved change as well as the first. Check that the result points to that worktree. Confirm the current file and compare a text search with the symbol result. Replace `FindInvoice` with your own name.
 
 ```sh
 atlas code-query --query 'text literal "FindInvoice" | limit 5' --json
@@ -170,7 +170,7 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 
 ### Restore the matching version
 
-Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.59` only if 0.1.59 was your working version. Homebrew reinstall normally selects the current release.
+Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
 
 If you have a backup, copy the complete pre-upgrade `.atlas` folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.
 
@@ -185,6 +185,10 @@ Without a usable backup, keep the affected files separate. For a source-only pro
 [Report a problem](https://github.com/aziron-ai/atlas/issues) with the old and new versions, operating system, install channel, failed step, exact error and whether the checkout is linked. Remove private paths, repository names, source, tokens and personal data. Keep logs, configuration and backups private.
 
 ## Release history
+
+### 0.1.61
+
+Repeated searches in large projects could be slow, and an assistant could cite a definition when you asked for a specific call. Atlas now groups matching lines by file and improves searches in edited worktrees. Reconnect the assistant and check the exact text in the file you changed. Keep the existing index if the checks pass. [Release notes](https://github.com/aziron-ai/atlas/releases/tag/v0.1.61)
 
 ### 0.1.60
 

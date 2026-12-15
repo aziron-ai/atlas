@@ -86,7 +86,7 @@ atlas version</code></pre>
 <p>To pin a version, check which release npm serves first. If it is behind the version you need, use the <a href="https://github.com/aziron-ai/atlas/releases/latest">release archive</a> or wait for the registry to catch up.</p>
 <pre><code>npm view @aziron/atlas version</code></pre>
 <p>To pin this release for reproducible installs, specify the version.</p>
-<pre><code>npm install -g <!--email_off-->@aziron/atlas@0.1.60<!--/email_off--></code></pre>
+<pre><code>npm install -g <!--email_off-->@aziron/atlas@0.1.61<!--/email_off--></code></pre>
 <h3>Install for one project</h3>
 <p>Run these commands in the project root. Use the local executable for the rest of the checks so another version on your path cannot take precedence.</p>
 <pre><code>npm install --save-dev @aziron/atlas@latest
@@ -100,7 +100,7 @@ atlas version</code></pre>
 <p>Some organizations use the older <code>@aziron-ai/atlas</code> package on GitHub Packages. For the current release, install <code>@aziron/atlas</code> from the public npm registry.</p>
 <h2>Release Archives</h2>
 <p>Use a release archive when no package manager is available, on air-gapped hosts, or when you need to pin and checksum exact bytes. Choose the current version and platform from <a href="https://github.com/aziron-ai/atlas/releases/latest">GitHub Releases</a>:</p>
-<pre><code>VERSION=0.1.60
+<pre><code>VERSION=0.1.61
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET=&quot;atlas_${VERSION}_${OS}_${ARCH}.tar.gz&quot;
@@ -116,7 +116,7 @@ atlas version</code></pre>
 <h3>Windows</h3>
 <p>The current release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
 <h2>Native Linux Packages</h2>
-<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.60, use Homebrew, public npm, or a release archive on Linux.</p>
+<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.61, use Homebrew, public npm, or a release archive on Linux.</p>
 <h2>Updates</h2>
 <p>Homebrew and public npm installations enable managed updates by default. Use <code>atlas update status</code> to see your current version, installation channel, and update policy. Run <code>atlas update apply</code> to apply an available update, or <code>atlas update apply --yes</code> to confirm the upgrade in unattended scripts.</p>
 <p>For backup, verification and rollback instructions, see <a href="../upgrade/">Upgrade and recovery</a>.</p>
@@ -173,7 +173,7 @@ atlas doctor --verify atlas</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.60 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.61 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

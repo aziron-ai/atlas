@@ -32,9 +32,15 @@ By default the MCP process also watches the repository to keep the graph
 fresh (`--watch=false` or `ATLAS_NO_WATCH=1` to disable; `--watch-path` to
 watch a different path).
 
+## Read a search result
+
+In supported assistants, Atlas groups matching lines under each file. Use the line number next to a match to open its source. If you need the line that calls a function, include the exact call text and the file pattern in the same request. A definition can be in another file.
+
+A partial response can omit other matches. Narrow the search before concluding that something is missing. Scripts that require structured output can use the CLI with `--json`.
+
 ## Use a query pipeline
 
-Pass this object as the arguments to `code_query` in Atlas 0.1.60. Replace the
+Pass this object as the arguments to `code_query` in Atlas 0.1.61. Replace the
 workspace with the absolute root of the current checkout. For linked Git
 worktrees, use the worktree you are editing.
 
