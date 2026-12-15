@@ -1,6 +1,6 @@
 {
   "name": "atlas-benchmark-site",
-  "version": "0.1.59",
+  "version": "0.1.60",
   "description": "Atlas public documentation, user guides, wiki, and benchmark evidence.",
   "private": true,
   "scripts": {

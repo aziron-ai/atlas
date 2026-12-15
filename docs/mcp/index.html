@@ -75,7 +75,7 @@
 <pre><code>atlas serve --mcp</code></pre>
 <p><code>atlas mcp</code> can also serve HTTP directly with <code>--http 127.0.0.1:8765</code> (Streamable HTTP) or <code>--sse 127.0.0.1:8766</code> (legacy HTTP+SSE); set <code>ATLAS_API_TOKEN</code> to require <code>Authorization: Bearer</code> on either. With <code>--supervise</code>, Atlas runs as the supervised warm MCP gateway: it uses the workspace database, starts a background watch, and serves <code>code_query</code> first. By default the MCP process also watches the repository to keep the graph fresh (<code>--watch=false</code> or <code>ATLAS_NO_WATCH=1</code> to disable; <code>--watch-path</code> to watch a different path).</p>
 <h2>Use a query pipeline</h2>
-<p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.59. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
+<p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.60. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
 <pre><code>{
   &quot;workspace&quot;: &quot;/absolute/path/to/checkout&quot;,
   &quot;allow_lazy_index&quot;: true,
@@ -83,6 +83,8 @@
 }</code></pre>
 <p>Use <code>select name, definition</code> for source definitions and <code>text regex &quot;CreateOrder&quot; | limit 10</code> for matching lines. A matching line can be a call site or a comment. Set <code>allow_lazy_index</code> to true when Atlas may start an index for an eligible workspace. If the response says <code>indexing</code>, wait for indexing to finish and retry.</p>
 <p>Use <code>limit</code> and a short field list to keep results focused. If a client cached the old schema, reconnect the server and check that <code>query</code> appears in the tool inputs.</p>
+<p>Set <code>workspace</code> to the checkout or linked worktree. If you get <code>workspace_scope_error</code>, choose the intended path from <code>repos</code> and retry. For separate repositories, run a query in each one.</p>
+<p>Keep <code>need</code> and <code>symbol</code> out of a pipeline request. For a literal dot, use <code>text regex &quot;storage[.]ready&quot; | limit 24 | offset 0</code>. A single MCP pipeline also accepts compatible external pagination. If limits disagree, remove the external value and keep the limit in the query.</p>
 <h2>Tool Selection</h2>
 <table><thead><tr><th>Tool</th><th>Use it for</th></tr></thead><tbody><tr><td><code>code_query</code></td><td>Query pipelines, definitions, text matches and repository questions</td></tr><tr><td><code>search</code></td><td>Focused lexical or semantic discovery</td></tr><tr><td><code>symbol</code></td><td>Definitions, snippets, callers, callees, refs, and coverage</td></tr><tr><td><code>graph</code></td><td>Paths or neighborhoods between symbols</td></tr><tr><td><code>impact</code></td><td>Repository or cross-repository blast radius</td></tr><tr><td><code>routes</code></td><td>Served routes, consumers, and dependencies</td></tr><tr><td><code>context</code></td><td>Code-review context for changed paths</td></tr><tr><td><code>report</code></td><td>Repository-level code intelligence reports</td></tr><tr><td><code>history</code></td><td>Indexed history and graph changes</td></tr><tr><td><code>status</code></td><td>Index, readiness, and retrieval state</td></tr><tr><td><code>link</code></td><td>Register a repository for workspace or cross-repository analysis</td></tr><tr><td><code>record_feedback</code></td><td>Record result-quality feedback</td></tr><tr><td><code>record_task</code></td><td>Record the outcome of a procedural task</td></tr></tbody></table>
 <h2>Choosing a Tool</h2>
@@ -148,7 +150,7 @@ atlas serve --mcp --addr 0.0.0.0:3099</code></pre>
         <a href="../benchmarks/">Benchmarks and Methodology</a>
     </nav>
     <footer class="site">
-      Atlas v0.1.59 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
+      Atlas v0.1.60 · <a href="https://atlas.aziro.com/">product site</a> · <a href="https://github.com/aziron-ai/atlas">GitHub</a> · <a href="https://github.com/aziron-ai/atlas/wiki">Wiki</a>.
       This page mirrors the interactive documentation for search engines and AI assistants.
     </footer>
   </main>

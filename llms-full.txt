@@ -5,7 +5,7 @@
 > context queries (definition, callers, callees, imports, routes) in
 > single-digit milliseconds and tens of tokens. Benchmark (Benchmark &amp; field comparison — refreshed at fc3b875 (2026-08-05, shipped in v0.1.51)):
 > 3.17× fewer answer tokens than the graph tool, pooled over 7 repositories,
-> at caller-F1 0.865 vs 0.541. Version 0.1.59.
+> at caller-F1 0.865 vs 0.541. Version 0.1.60.
 >
 > This file inlines the complete consumer documentation. Canonical HTML pages
 > live at https://atlas.aziro.com/docs/<slug>/ ; the interactive site is at https://atlas.aziro.com/.
@@ -426,6 +426,10 @@ target machine.
 
 ## Homebrew (macOS and Linux)
 
+Homebrew can strip `DO_NOT_TRACK` and `ATLAS_NO_ANALYTICS` before the cask
+runs. To avoid the install analytics request, use a release archive and verify
+it against `checksums.txt`.
+
 Use Homebrew when you want the shortest path and automatic upgrades alongside
 your other tooling.
 
@@ -471,10 +475,10 @@ or wait for the registry to catch up.
 npm view @aziron/atlas version
 ```
 
-Once npm lists 0.1.59, you can pin it for reproducible installs.
+To pin this release for reproducible installs, specify the version.
 
 ```sh
-npm install -g @aziron/atlas@0.1.59
+npm install -g @aziron/atlas@0.1.60
 ```
 
 ### Installing a Binary You Already Have
@@ -500,7 +504,7 @@ supply, so verify that binary yourself
 ### GitHub Packages alternative
 
 If your organization already authenticates to GitHub Packages, choose an
-available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.59,
+available version of the legacy `@aziron-ai/atlas` package. For Atlas 0.1.60,
 use the [public npm package](https://www.npmjs.com/package/@aziron/atlas).
 
 For a version available on GitHub Packages, configure the scope and a token
@@ -521,7 +525,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.59
+VERSION=0.1.60
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -547,7 +551,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.59, use Homebrew,
+distribution's package manager to install it. For Atlas 0.1.60, use Homebrew,
 public npm, or a release archive on Linux.
 
 ## Updates
@@ -3587,7 +3591,7 @@ watch a different path).
 
 ## Use a query pipeline
 
-Pass this object as the arguments to `code_query` in Atlas 0.1.59. Replace the
+Pass this object as the arguments to `code_query` in Atlas 0.1.60. Replace the
 workspace with the absolute root of the current checkout. For linked Git
 worktrees, use the worktree you are editing.
 
@@ -3608,6 +3612,15 @@ indexing to finish and retry.
 Use `limit` and a short field list to keep results focused. If a client cached
 the old schema, reconnect the server and check that `query` appears in the
 tool inputs.
+
+Set `workspace` to the checkout or linked worktree. If you get
+`workspace_scope_error`, choose the intended path from `repos` and retry. For
+separate repositories, run a query in each one.
+
+Keep `need` and `symbol` out of a pipeline request. For a literal dot, use
+`text regex "storage[.]ready" | limit 24 | offset 0`. A single MCP pipeline
+also accepts compatible external pagination. If limits disagree, remove the
+external value and keep the limit in the query.
 
 ## Tool Selection
 
@@ -5499,6 +5512,21 @@ post-upgrade sequence — the binary and the on-disk data have separate version
 contracts, and skipping the sequence is the most common source of
 post-upgrade drift.
 
+## What changed in 0.1.60
+
+Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including
+recognized older copies. If the assistant opens a folder with several
+repositories, Atlas uses a clear checkout hint or lists the possible
+workspaces.
+
+Run `atlas bootstrap --review` after upgrading to refresh your integration and
+review permissions. Reconnect Atlas or restart the client to load the new
+server in open chats.
+
+After an edit, a definition may still reflect the previous version. Repeated
+edits in a linked worktree can also leave definitions stale. Check the current
+line with a text query or refresh the index in the intended checkout.
+
 ## What changed in 0.1.59
 
 Atlas can return definitions or matching lines through a single `code_query`
@@ -5554,7 +5582,7 @@ atlas version
 
 If you use GitHub Packages, choose an available version of the legacy
 `@aziron-ai/atlas` package with the existing registry authentication. For
-Atlas 0.1.59, use public npm.
+Atlas 0.1.60, use public npm.
 
 For an archive installation, download the matching archive from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), verify

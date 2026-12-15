@@ -5,6 +5,21 @@ post-upgrade sequence — the binary and the on-disk data have separate version
 contracts, and skipping the sequence is the most common source of
 post-upgrade drift.
 
+## What changed in 0.1.60
+
+Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including
+recognized older copies. If the assistant opens a folder with several
+repositories, Atlas uses a clear checkout hint or lists the possible
+workspaces.
+
+Run `atlas bootstrap --review` after upgrading to refresh your integration and
+review permissions. Reconnect Atlas or restart the client to load the new
+server in open chats.
+
+After an edit, a definition may still reflect the previous version. Repeated
+edits in a linked worktree can also leave definitions stale. Check the current
+line with a text query or refresh the index in the intended checkout.
+
 ## What changed in 0.1.59
 
 Atlas can return definitions or matching lines through a single `code_query`
@@ -60,7 +75,7 @@ atlas version
 
 If you use GitHub Packages, choose an available version of the legacy
 `@aziron-ai/atlas` package with the existing registry authentication. For
-Atlas 0.1.59, use public npm.
+Atlas 0.1.60, use public npm.
 
 For an archive installation, download the matching archive from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest), verify

@@ -11,7 +11,9 @@ The previous repository is retained privately as `aziron-ai/atlas-arch`. This fr
 
 ## Install Atlas
 
-Choose the package manager you use for developer tools.
+Homebrew can strip `DO_NOT_TRACK` and `ATLAS_NO_ANALYTICS` before the cask
+runs. To avoid the install analytics request, use a release archive and verify
+it against `checksums.txt`.
 
 ```sh
 brew install --cask aziron-ai/atlas/atlas
@@ -23,17 +25,22 @@ If Homebrew asks for trust, review the [cask](https://github.com/aziron-ai/homeb
 npm install -g @aziron/atlas
 ```
 
-Check `npm view @aziron/atlas version` for the npm release. You can also download the [0.1.59 archives and checksums](https://github.com/aziron-ai/atlas/releases/tag/v0.1.59).
+Check `npm view @aziron/atlas version` for the npm release. You can also download the [0.1.60 archives and checksums](https://github.com/aziron-ai/atlas/releases/tag/v0.1.60).
 
-## What changed in 0.1.59
+## What changed in 0.1.60
 
-Atlas can return definitions or matching lines through a single `code_query`
-pipeline. Supply the checkout root so a linked worktree can answer from its
-own edits. Large indexes also handle cyclic C++ aliases and use disk space for
-SQLite sorts.
+Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including
+recognized older copies. If the assistant opens a folder with several
+repositories, Atlas uses a clear checkout hint or lists the possible
+workspaces.
 
-After upgrading, start a new assistant session to load the updated tools. If
-you need to review client permissions, run `atlas bootstrap --review`.
+Run `atlas bootstrap --review` after upgrading to refresh your integration and
+review permissions. Reconnect Atlas or restart the client to load the new
+server in open chats.
+
+After an edit, a definition may still reflect the previous version. Repeated
+edits in a linked worktree can also leave definitions stale. Check the current
+line with a text query or refresh the index in the intended checkout.
 
 From your checkout, run `atlas index .` and then `atlas status`.
 See the [installation guide](https://atlas.aziro.com/docs/installation/),

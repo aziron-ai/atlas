@@ -34,7 +34,7 @@ watch a different path).
 
 ## Use a query pipeline
 
-Pass this object as the arguments to `code_query` in Atlas 0.1.59. Replace the
+Pass this object as the arguments to `code_query` in Atlas 0.1.60. Replace the
 workspace with the absolute root of the current checkout. For linked Git
 worktrees, use the worktree you are editing.
 
@@ -55,6 +55,15 @@ indexing to finish and retry.
 Use `limit` and a short field list to keep results focused. If a client cached
 the old schema, reconnect the server and check that `query` appears in the
 tool inputs.
+
+Set `workspace` to the checkout or linked worktree. If you get
+`workspace_scope_error`, choose the intended path from `repos` and retry. For
+separate repositories, run a query in each one.
+
+Keep `need` and `symbol` out of a pipeline request. For a literal dot, use
+`text regex "storage[.]ready" | limit 24 | offset 0`. A single MCP pipeline
+also accepts compatible external pagination. If limits disagree, remove the
+external value and keep the limit in the query.
 
 ## Tool Selection
 

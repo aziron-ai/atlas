@@ -1158,6 +1158,7 @@ function DocsPage({ slug, data }) {
             <tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr>
           </tbody></table></div>
           <ProseSection title="Homebrew (macOS and Linux)">
+            <p>Homebrew can strip <code>DO_NOT_TRACK</code> and <code>ATLAS_NO_ANALYTICS</code> before the cask runs. To avoid the install analytics request, use a release archive and verify it against <code>checksums.txt</code>.</p>
             <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
             <Command>{`brew install --cask aziron-ai/atlas/atlas\natlas version`}</Command>
             <p>If Homebrew reports an untrusted tap, review the <a className="text-link" href="https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb">Atlas cask</a> and its post-install commands. If you approve them, <a className="text-link" href="https://docs.brew.sh/Manpage">trust just this cask</a> and retry the install.</p>
@@ -1463,10 +1464,12 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
             <p><code>atlas mcp</code> can also serve HTTP directly with <code>--http 127.0.0.1:8765</code> (Streamable HTTP) or <code>--sse 127.0.0.1:8766</code> (legacy HTTP+SSE); set <code>ATLAS_API_TOKEN</code> to require <code>Authorization: Bearer</code> on either. With <code>--supervise</code>, Atlas runs as the supervised warm MCP gateway: it uses the workspace database, starts a background watch, and serves <code>code_query</code> first. By default the MCP process also watches the repository to keep the graph fresh (<code>--watch=false</code> or <code>ATLAS_NO_WATCH=1</code> to disable; <code>--watch-path</code> to watch a different path).</p>
           </ProseSection>
           <ProseSection title="Use a query pipeline">
-            <p>Pass this object as the arguments to <code>code_query</code> in Atlas 0.1.59. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
+            <p>Pass this object as the arguments to <code>code_query</code> in Atlas {RELEASE}. Replace the workspace with the absolute root of the current checkout. For linked Git worktrees, use the worktree you are editing.</p>
             <Command label="MCP arguments">{"{\n  \"workspace\": \"/absolute/path/to/checkout\",\n  \"allow_lazy_index\": true,\n  \"query\": \"symbols | where kind in (function, method) | order by importance desc | select name, definition | limit 5\"\n}"}</Command>
             <p>Use <code>select name, definition</code> for source definitions and <code>text regex "CreateOrder" | limit 10</code> for matching lines. A matching line can be a call site or a comment. Set <code>allow_lazy_index</code> to true when Atlas may start an index for an eligible workspace. If the response says <code>indexing</code>, wait for indexing to finish and retry.</p>
             <p>Use <code>limit</code> and a short field list to keep results focused. If a client cached the old schema, reconnect the server and check that <code>query</code> appears in the tool inputs.</p>
+            <p>Set <code>workspace</code> to the checkout or linked worktree. If you get <code>workspace_scope_error</code>, choose the intended path from <code>repos</code> and retry. For separate repositories, run a query in each one.</p>
+            <p>Keep <code>need</code> and <code>symbol</code> out of a pipeline request. For a literal dot, use <code>text regex "storage[.]ready" | limit 24 | offset 0</code>. A single MCP pipeline also accepts compatible external pagination. If limits disagree, remove the external value and keep the limit in the query.</p>
           </ProseSection>
           <ProseSection title="Tool Selection">
             <div className="docs-table-wrap"><table><thead><tr><th>Tool</th><th>Use it for</th></tr></thead><tbody>
@@ -2170,6 +2173,11 @@ communities  total 2  shown 2  multi_member 1  singletons 1  isolated 1
               <tr><td><code>ATLAS_MMAP_SIZE</code> (changed)</td><td><code>512MiB</code> read (<code>256MiB</code> balanced, <code>64MiB</code> eco)</td><td>The read pool maps the tier's window, and the write handle maps the whole database when it fits that window and none of it otherwise</td></tr>
             </tbody></table></div>
             <p>The full catalogue, with types and liveness, is on <a className="text-link" href="#docs/configuration">Configuration</a>.</p>
+          </ProseSection>
+          <ProseSection title="What changed in 0.1.60">
+            <p>Atlas 0.1.60 refreshes the managed Claude and Codex skills together, including recognized older copies. If the assistant opens a folder with several repositories, Atlas uses a clear checkout hint or lists the possible workspaces.</p>
+            <p>Run <code>atlas bootstrap --review</code> after upgrading to refresh your integration and review permissions. Reconnect Atlas or restart the client to load the new server in open chats.</p>
+            <p>After an edit, a definition may still reflect the previous version. Repeated edits in a linked worktree can also leave definitions stale. Check the current line with a text query or refresh the index in the intended checkout.</p>
           </ProseSection>
           <ProseSection title="What changed in 0.1.59">
             <p>Atlas can return definitions or matching lines through a single <code>code_query</code> pipeline. Supply the checkout root so a linked worktree can answer from its own edits. Large indexes also handle cyclic C++ aliases and use disk space for SQLite sorts.</p>
