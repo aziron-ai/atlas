@@ -53,6 +53,18 @@ For a global install, upgrade through npm. For a project dependency, update it i
 npm install -g @aziron/atlas@latest
 ```
 
+#### Python (pip or pipx)
+
+Activate the environment you used for installation. In 0.1.61, `atlas update status` may show `unknown-managed`. Confirm the package with `python -m pip show aziron-atlas` and upgrade in the same environment.
+
+```sh
+python -m pip install --upgrade aziron-atlas
+python -m aziron_atlas --version
+atlas --version
+```
+
+If you used pipx, run `pipx upgrade aziron-atlas` and check `atlas --version`. Reconnect assistants after updating. If the versions differ, check the executable path before touching the index.
+
 #### Homebrew
 
 Homebrew can drop settings that disable install analytics. To avoid the install event, use a verified archive instead. If Homebrew asks for trust, [review the cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb) before approving it.
@@ -171,6 +183,8 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 ### Restore the matching version
 
 Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
+
+For pip, check that your previous version has a compatible wheel in the [PyPI release history](https://pypi.org/project/aziron-atlas/#history). Replace `VERSION` with the recorded version in `python -m pip install "aziron-atlas==VERSION"`. If you switched from a different installation method, restore that original installation instead.
 
 If you have a backup, copy the complete pre-upgrade `.atlas` folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.
 

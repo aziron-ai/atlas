@@ -66,8 +66,8 @@
   <main class="wrap">
     <article>
 <h1>Installation</h1>
-<p>Install the current Atlas release through Homebrew, public npm, or a GitHub release archive. Pick the channel that matches how you manage software on the target machine.</p>
-<table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody><tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr><tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr><tr><td>npm (GitHub Packages)</td><td>Organization CI using an available legacy package</td><td>Depends on the version</td></tr><tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr><tr><td>Linux package</td><td>Distribution-managed fleets, where release assets include native packages</td><td>Depends on the version</td></tr></tbody></table>
+<p>Install the current Atlas release through Homebrew, npm, PyPI, or a GitHub release archive. Pick the channel that matches how you manage software on the target machine.</p>
+<table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody><tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr><tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr><tr><td>PyPI (pip or pipx)</td><td>Python environments and standalone CLI installs</td><td>macOS 26+ and Linux with glibc 2.17+ on x86-64 and ARM64, Windows x64</td></tr><tr><td>npm (GitHub Packages)</td><td>Organization CI using an available legacy package</td><td>Depends on the version</td></tr><tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr><tr><td>Linux package</td><td>Distribution-managed fleets, where release assets include native packages</td><td>Depends on the version</td></tr></tbody></table>
 <h2>Homebrew (macOS and Linux)</h2>
 <p>Homebrew can strip <code>DO_NOT_TRACK</code> and <code>ATLAS_NO_ANALYTICS</code> before the cask runs. To avoid the install analytics request, use a release archive and verify it against <code>checksums.txt</code>.</p>
 <p>Use Homebrew when you want the shortest path and automatic upgrades alongside your other tooling.</p>
@@ -98,6 +98,14 @@ atlas version</code></pre>
 <p>If the install fails, check the file's path, permissions and version. Clear any <code>ATLAS_SKIP_DOWNLOAD</code> setting before retrying this method.</p>
 <h3>GitHub Packages alternative</h3>
 <p>Some organizations use the older <code>@aziron-ai/atlas</code> package on GitHub Packages. For the current release, install <code>@aziron/atlas</code> from the public npm registry.</p>
+<h2>Python (pip or pipx)</h2>
+<p>Use Python 3.9 or later. In an active virtual environment, install <a href="https://pypi.org/project/aziron-atlas/">aziron-atlas from PyPI</a>.</p>
+<pre><code>python -m pip install aziron-atlas
+atlas --version
+python -m aziron_atlas --version</code></pre>
+<p>Both commands should show the same release. If they differ, your shell found another copy of Atlas. To make a standalone command available outside a project, use <code>pipx install aziron-atlas</code> instead.</p>
+<p>The wheel includes the native CLI. If pip reports no matching distribution, check your Python version, operating system and CPU against the table above. Use a compatible release archive if one is available.</p>
+<p>Installing with pip leaves assistant settings unchanged. For assistant access, choose a persistent environment and run <code>atlas bootstrap --review</code> from it. Before deleting that environment, review <code>atlas uninstall --dry-run</code> and run <code>atlas uninstall</code> to remove any managed integration you set up with this copy. Remove the package with <code>python -m pip uninstall aziron-atlas</code> or <code>pipx uninstall aziron-atlas</code>.</p>
 <h2>Release Archives</h2>
 <p>Use a release archive when no package manager is available, on air-gapped hosts, or when you need to pin and checksum exact bytes. Choose the current version and platform from <a href="https://github.com/aziron-ai/atlas/releases/latest">GitHub Releases</a>:</p>
 <pre><code>VERSION=0.1.61
@@ -116,7 +124,7 @@ atlas version</code></pre>
 <h3>Windows</h3>
 <p>The current release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
 <h2>Native Linux Packages</h2>
-<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.61, use Homebrew, public npm, or a release archive on Linux.</p>
+<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.61, use Homebrew, public npm, PyPI, or a release archive on Linux.</p>
 <h2>Updates</h2>
 <p>Homebrew and public npm installations enable managed updates by default. Use <code>atlas update status</code> to see your current version, installation channel, and update policy. Run <code>atlas update apply</code> to apply an available update, or <code>atlas update apply --yes</code> to confirm the upgrade in unattended scripts.</p>
 <p>For backup, verification and rollback instructions, see <a href="../upgrade/">Upgrade and recovery</a>.</p>

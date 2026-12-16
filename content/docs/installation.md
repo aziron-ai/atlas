@@ -1,6 +1,6 @@
 # Installation
 
-Install the current Atlas release through Homebrew, public npm, or a GitHub
+Install the current Atlas release through Homebrew, npm, PyPI, or a GitHub
 release archive. Pick the channel that matches how you manage software on the
 target machine.
 
@@ -8,6 +8,7 @@ target machine.
 | --- | --- | --- |
 | Homebrew | macOS/Linux workstations; managed upgrades | macOS/Linux amd64 and arm64 |
 | npm (public registry) | Node toolchains, workstations, and public CI | macOS/Linux x64 and arm64; Windows x64 |
+| PyPI (pip or pipx) | Python environments and standalone CLI installs | macOS 26+ and Linux with glibc 2.17+ on x86-64 and ARM64, Windows x64 |
 | npm (GitHub Packages) | Organization CI using an available legacy package | Depends on the version |
 | Release archive | Air-gapped hosts, exact-version pinning, Windows | macOS/Linux amd64 and arm64; Windows amd64 |
 | Linux package | Distribution-managed fleets, where release assets include native packages | Depends on the version |
@@ -98,6 +99,22 @@ If the install fails, check the file's path, permissions and version. Clear any
 Some organizations use the older `@aziron-ai/atlas` package on GitHub Packages.
 For the current release, install `@aziron/atlas` from the public npm registry.
 
+## Python (pip or pipx)
+
+Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/).
+
+```sh
+python -m pip install aziron-atlas
+atlas --version
+python -m aziron_atlas --version
+```
+
+Both commands should show the same release. If they differ, your shell found another copy of Atlas. To make a standalone command available outside a project, use `pipx install aziron-atlas` instead.
+
+The wheel includes the native CLI. If pip reports no matching distribution, check your Python version, operating system and CPU against the table above. Use a compatible release archive if one is available.
+
+Installing with pip leaves assistant settings unchanged. For assistant access, choose a persistent environment and run `atlas bootstrap --review` from it. Before deleting that environment, review `atlas uninstall --dry-run` and run `atlas uninstall` to remove any managed integration you set up with this copy. Remove the package with `python -m pip uninstall aziron-atlas` or `pipx uninstall aziron-atlas`.
+
 ## Release Archives
 
 Use a release archive when no package manager is available, on air-gapped
@@ -133,7 +150,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
 distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
-public npm, or a release archive on Linux.
+public npm, PyPI, or a release archive on Linux.
 
 ## Updates
 

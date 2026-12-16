@@ -628,6 +628,7 @@ function InstallSwitcher() {
   const options = {
     Homebrew: "brew install --cask aziron-ai/atlas/atlas",
     npm: "npm install -g @aziron/atlas",
+    pip: "python -m pip install aziron-atlas",
     Linux: `curl -LO ${GITHUB}/releases/download/v${RELEASE}/atlas_${RELEASE}_linux_amd64.tar.gz`,
   };
   const [active, setActive] = useState("Homebrew");
@@ -972,7 +973,7 @@ export function ProductHome({ data }) {
 const DOC_PAGES = [
   { slug: "tour", label: "What Atlas does", summary: "Every surface in one pass: map, search, ask, impact, history, observe, assistants." },
   { slug: "getting-started", label: "Getting started", summary: "Create an index and run the first cited query." },
-  { slug: "installation", label: "Installation", summary: "Homebrew, npm, archives, and Linux packages." },
+  { slug: "installation", label: "Installation", summary: "Homebrew, npm, PyPI, archives, and Linux packages." },
   { slug: "concepts", label: "Core concepts", summary: "The graph, snapshots, scope, output control, and surfaces." },
   { slug: "dashboard", label: "The dashboard", summary: "Command Center, omnibox, inspector, pins, repositories and the system view." },
   { slug: "code-map", label: "Code Map and graph", summary: "Walk the call graph: map modes, files, paths, neighbors, hubs." },
@@ -1154,10 +1155,11 @@ function DocsPage({ slug, data }) {
     case "installation":
       return (
         <>
-          <p className="docs-lead">Install Atlas {RELEASE} through Homebrew, the public npm registry, or a GitHub release archive.</p>
+          <p className="docs-lead">Install Atlas {RELEASE} through Homebrew, npm, PyPI, or a GitHub release archive.</p>
           <div className="docs-table-wrap"><table><thead><tr><th>Channel</th><th>Best for</th><th>Platforms</th></tr></thead><tbody>
             <tr><td>Homebrew</td><td>macOS/Linux workstations; managed upgrades</td><td>macOS/Linux amd64 and arm64</td></tr>
             <tr><td>npm (public registry)</td><td>Node toolchains, workstations, and public CI</td><td>macOS/Linux x64 and arm64; Windows x64</td></tr>
+            <tr><td>PyPI (pip or pipx)</td><td>Python environments and standalone CLI installs</td><td>macOS 26+ and Linux with glibc 2.17+ on x86-64 and ARM64, Windows x64</td></tr>
             <tr><td>Release archive</td><td>Air-gapped hosts, exact-version pinning, Windows</td><td>macOS/Linux amd64 and arm64; Windows amd64</td></tr>
           </tbody></table></div>
           <ProseSection title="Homebrew (macOS and Linux)">
@@ -1187,6 +1189,13 @@ function DocsPage({ slug, data }) {
             <p>If the install fails, check the file's path, permissions and version. Clear any <code>ATLAS_SKIP_DOWNLOAD</code> setting before retrying this method.</p>
             <h3>GitHub Packages alternative</h3>
             <p>Some organizations use the older <code>@aziron-ai/atlas</code> package on GitHub Packages. For the current release, install <code>@aziron/atlas</code> from the public npm registry.</p>
+          </ProseSection>
+          <ProseSection title="Python (pip or pipx)">
+            <p>In a virtual environment with Python 3.9 or later, install <a className="text-link" href="https://pypi.org/project/aziron-atlas/">aziron-atlas from PyPI</a>. The wheel includes the native CLI.</p>
+            <Command>{"python -m pip install aziron-atlas\natlas --version\npython -m aziron_atlas --version"}</Command>
+            <p>If the versions differ, your shell found another copy of Atlas. For a standalone command outside a project, use <code>pipx install aziron-atlas</code> instead.</p>
+            <p>Installing with pip leaves assistant settings unchanged. To connect an assistant, use a persistent environment and run <code>atlas bootstrap --review</code>. Before deleting the environment, review <code>atlas uninstall --dry-run</code> and use <code>atlas uninstall</code> to remove any managed integration you set up with this copy.</p>
+            <p>Remove the package with <code>python -m pip uninstall aziron-atlas</code> or <code>pipx uninstall aziron-atlas</code>.</p>
           </ProseSection>
           <ProseSection title="Release Archives">
             <p>Use a release archive when no package manager is available, on air-gapped hosts, or when you need to pin and checksum exact bytes. Choose the current version and platform from <a className="text-link" href="https://github.com/aziron-ai/atlas/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>:</p>

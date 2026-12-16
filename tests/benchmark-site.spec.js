@@ -17,6 +17,7 @@ const BANNED = [/\/Users\//, /damirdarasu/, /\/tmp\/atlas-live/, /MsysTechnologi
 const INSTALL_COMMANDS = [
   "brew install --cask aziron-ai/atlas/atlas",
   "npm install -g @aziron/atlas",
+  "python -m pip install aziron-atlas",
   "atlas index .",
   "atlas mcp --transport stdio",
 ];
@@ -76,6 +77,18 @@ test.describe("atlas product and documentation", () => {
     await expect(productHuntBadge.locator("img")).toHaveAttribute("width", "250");
   });
 
+  test("pip install matches the Python guide", async ({ page }) => {
+    await page.goto(`${baseURL}#overview`);
+    const install = page.getByTestId("product-install");
+    await install.getByRole("tab", { name: "pip", exact: true }).click();
+    await expect(install.locator("code")).toHaveText("python -m pip install aziron-atlas");
+    await page.goto(`${baseURL}#docs/installation`);
+    const article = page.getByTestId("docs-article");
+    await expect(article).toContainText("python -m pip install aziron-atlas");
+    await expect(article).toContainText("python -m aziron_atlas --version");
+    await expect(article.locator('a[href="https://pypi.org/project/aziron-atlas/"]')).toBeVisible();
+  });
+
   test("all consumer documentation pages render with task content", async ({ page }) => {
     for (const slug of DOC_PAGES) {
       await page.goto(`${baseURL}#docs/${slug}`, { waitUntil: "networkidle" });
@@ -100,7 +113,7 @@ test.describe("atlas product and documentation", () => {
       const guideText = (await guide.textContent()).replace(/\s+/g, " ");
       if (reference) expect(guideText).toEqual(reference);
       reference = guideText;
-      for (const method of ["npm", "Homebrew", "Archive", "Atlas updater"]) {
+      for (const method of ["npm", "Python (pip or pipx)", "Homebrew", "Archive", "Atlas updater"]) {
         const choice = guide.getByRole("button", {name: method, exact: true});
         await choice.click();
         await expect(choice).toHaveAttribute("aria-pressed", "true");
@@ -127,7 +140,8 @@ test.describe("atlas product and documentation", () => {
       await expect(recovery).toContainText(/npm install -g @aziron\/atlas@\d+\.\d+\.\d+/);
       expect(fs.readFileSync(path.join(__dirname, "..", "docs", "upgrade", "index.html"), "utf8")).toMatch(/<!--email_off-->@aziron\/atlas@\d+\.\d+\.\d+<!--\/email_off-->/);
       await expect(page.locator("#recover-title")).toBeInViewport();
-      await expect(page.locator(".ug-method:visible")).toHaveCount(4);
+      await expect(page.locator(".ug-method:visible")).toHaveCount(5);
+      await expect(page.locator(".ug-method").filter({ hasText: "Python (pip or pipx)" })).toContainText("python -m pip install --upgrade aziron-atlas");
       await expect(page.locator("[data-copy]:visible")).toHaveCount(0);
       await page.locator("summary").first().click();
       await expect(page.locator("details[open]")).toHaveCount(1);

@@ -36,6 +36,17 @@ brew install --cask aziron-ai/atlas/atlas
 atlas version
 ```
 
+### Python (pip)
+
+Use a virtual environment with Python 3.9 or later. The [PyPI package](https://pypi.org/project/aziron-atlas/) includes the native CLI for macOS 26+ and Linux (glibc 2.17+) on x86-64 and ARM64, and Windows x64.
+
+```sh
+python -m pip install aziron-atlas
+atlas --version
+```
+
+For a standalone command, use `pipx install aziron-atlas`. To connect an assistant, run `atlas bootstrap --review`.
+
 ### Release archive
 
 Download the [archive for your system](https://github.com/aziron-ai/atlas/releases/latest) and `checksums.txt` from the same release. Compare the SHA-256 checksum before extracting the file. Follow the [installation steps](https://atlas.aziro.com/docs/installation/) to connect your assistant.

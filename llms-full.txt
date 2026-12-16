@@ -412,7 +412,7 @@ URL: https://atlas.aziro.com/docs/installation/
 
 # Installation
 
-Install the current Atlas release through Homebrew, public npm, or a GitHub
+Install the current Atlas release through Homebrew, npm, PyPI, or a GitHub
 release archive. Pick the channel that matches how you manage software on the
 target machine.
 
@@ -420,6 +420,7 @@ target machine.
 | --- | --- | --- |
 | Homebrew | macOS/Linux workstations; managed upgrades | macOS/Linux amd64 and arm64 |
 | npm (public registry) | Node toolchains, workstations, and public CI | macOS/Linux x64 and arm64; Windows x64 |
+| PyPI (pip or pipx) | Python environments and standalone CLI installs | macOS 26+ and Linux with glibc 2.17+ on x86-64 and ARM64, Windows x64 |
 | npm (GitHub Packages) | Organization CI using an available legacy package | Depends on the version |
 | Release archive | Air-gapped hosts, exact-version pinning, Windows | macOS/Linux amd64 and arm64; Windows amd64 |
 | Linux package | Distribution-managed fleets, where release assets include native packages | Depends on the version |
@@ -510,6 +511,22 @@ If the install fails, check the file's path, permissions and version. Clear any
 Some organizations use the older `@aziron-ai/atlas` package on GitHub Packages.
 For the current release, install `@aziron/atlas` from the public npm registry.
 
+## Python (pip or pipx)
+
+Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/).
+
+```sh
+python -m pip install aziron-atlas
+atlas --version
+python -m aziron_atlas --version
+```
+
+Both commands should show the same release. If they differ, your shell found another copy of Atlas. To make a standalone command available outside a project, use `pipx install aziron-atlas` instead.
+
+The wheel includes the native CLI. If pip reports no matching distribution, check your Python version, operating system and CPU against the table above. Use a compatible release archive if one is available.
+
+Installing with pip leaves assistant settings unchanged. For assistant access, choose a persistent environment and run `atlas bootstrap --review` from it. Before deleting that environment, review `atlas uninstall --dry-run` and run `atlas uninstall` to remove any managed integration you set up with this copy. Remove the package with `python -m pip uninstall aziron-atlas` or `pipx uninstall aziron-atlas`.
+
 ## Release Archives
 
 Use a release archive when no package manager is available, on air-gapped
@@ -545,7 +562,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
 distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
-public npm, or a release archive on Linux.
+public npm, PyPI, or a release archive on Linux.
 
 ## Updates
 
@@ -5558,6 +5575,18 @@ For a global install, upgrade through npm. For a project dependency, update it i
 npm install -g @aziron/atlas@latest
 ```
 
+#### Python (pip or pipx)
+
+Activate the environment you used for installation. In 0.1.61, `atlas update status` may show `unknown-managed`. Confirm the package with `python -m pip show aziron-atlas` and upgrade in the same environment.
+
+```sh
+python -m pip install --upgrade aziron-atlas
+python -m aziron_atlas --version
+atlas --version
+```
+
+If you used pipx, run `pipx upgrade aziron-atlas` and check `atlas --version`. Reconnect assistants after updating. If the versions differ, check the executable path before touching the index.
+
 #### Homebrew
 
 Homebrew can drop settings that disable install analytics. To avoid the install event, use a verified archive instead. If Homebrew asks for trust, [review the cask](https://github.com/aziron-ai/homebrew-atlas/blob/main/Casks/atlas.rb) before approving it.
@@ -5676,6 +5705,8 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 ### Restore the matching version
 
 Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
+
+For pip, check that your previous version has a compatible wheel in the [PyPI release history](https://pypi.org/project/aziron-atlas/#history). Replace `VERSION` with the recorded version in `python -m pip install "aziron-atlas==VERSION"`. If you switched from a different installation method, restore that original installation instead.
 
 If you have a backup, copy the complete pre-upgrade `.atlas` folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.
 
