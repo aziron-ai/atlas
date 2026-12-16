@@ -2551,6 +2551,11 @@ const installTabs = (v) => ({
     sub: "node wrapper",
     lines: ["npm install -g @aziron/atlas", "atlas version"],
   },
+  pip: {
+    label: "pip",
+    sub: "Python 3.9+ virtual environment",
+    lines: ["python -m pip install aziron-atlas", "atlas --version"],
+  },
   linux: {
     label: "Linux",
     sub: "amd64 / arm64",
