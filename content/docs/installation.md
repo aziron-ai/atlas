@@ -150,7 +150,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
 distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
-public npm, or a release archive on Linux.
+public npm, PyPI, or a release archive on Linux.
 
 ## Updates
 
