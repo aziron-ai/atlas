@@ -1,0 +1,94 @@
+name: Atlas on PyPI
+
+on:
+  pull_request:
+    paths:
+      - '.github/pypi/**'
+      - '.github/workflows/pypi.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Reviewed Atlas release version without the v prefix
+        type: string
+        required: true
+        default: '0.1.61'
+      publish:
+        description: Publish the tested wheels to PyPI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the approved release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          version=$(cd .github/pypi && python3 -c 'from build import VERSION; print(VERSION)')
+          if [[ -n "$REQUESTED" && "$REQUESTED" != "$version" ]]; then
+            echo "This workflow is pinned to Atlas $version"
+            exit 1
+          fi
+          gh release download "v$version" --repo aziron-ai/atlas --dir archives \
+            --pattern checksums.txt --pattern "atlas_${version}_*.tar.gz"
+      - name: Verify archives, build and validate wheels
+        run: |
+          python3 .github/pypi/build.py --archives archives --out dist
+          python3 -m venv .venv
+          .venv/bin/python -m pip install 'twine==6.2.0'
+          .venv/bin/twine check --strict dist/*.whl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels
+          path: dist/*.whl
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-26-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: dist
+      - run: python .github/pypi/smoke.py dist
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.repository == 'aziron-ai/atlas' && github.ref == 'refs/heads/main'
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: atlas-pypi-publish
+    environment:
+      name: pypi
+      url: https://pypi.org/project/aziron-atlas/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
