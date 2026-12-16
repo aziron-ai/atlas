@@ -140,6 +140,8 @@ Another installation may appear first on your path. Use `type -a atlas` on macOS
 
 ### The download fails or the checksum differs
 
+If a direct 0.1.60 install reports `has no artifact` for 0.1.61, run `atlas update connection` to check the source. With `aziron-ai/atlas` on GitHub, the updater looks for a standalone executable. The [0.1.61 release](https://github.com/aziron-ai/atlas/releases/tag/v0.1.61) provides compressed archives. Follow the Archive steps above, keep the old binary for rollback, then verify the new version and reopen the same project. This download error does not require reindexing.
+
 Check your connection, available space and the selected platform. For npm, compare `npm view @aziron/atlas version` with the release. A new package can take a few minutes to appear. Retry through the original channel. Never bypass a checksum failure. Keep using your verified version until the download checks out.
 
 ### Atlas cannot find the project or asks for a workspace
