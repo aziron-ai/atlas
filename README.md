@@ -62,11 +62,11 @@ atlas status
 
 Check that the project and saved index match your checkout. Review [assistant setup and permissions](https://atlas.aziro.com/docs/assistants/) and try a [query](https://atlas.aziro.com/docs/mcp/) for a function you know.
 
-## What's new in 0.1.61
+## What's new in 0.1.62
 
-Supported assistants now group search matches by file and show line numbers. Include the exact text and the file pattern in one search when you need a precise citation. Atlas also checks repeated edits in linked worktrees.
+When a local Atlas service is running, `atlas index .` and other relative paths now index the folder you run the command from. Earlier versions could index the folder where the service was started. Atlas also stops an update if its release source changes before installation.
 
-Keep your existing indexes. Reconnect your assistant after upgrading, then check a familiar symbol and a recently saved change. If results disagree with the file, follow the [troubleshooting steps](https://atlas.aziro.com/docs/upgrade/#triage).
+Keep your existing indexes. If you indexed a relative path while a local service was running, run `atlas index .` from the intended checkout and confirm the project with `atlas status`. Reconnect your assistant after upgrading. If results disagree with the file, follow the [troubleshooting steps](https://atlas.aziro.com/docs/upgrade/#triage).
 
 [Release history](https://atlas.aziro.com/docs/upgrade/#releases) · [Report a problem](https://github.com/aziron-ai/atlas/issues)
 

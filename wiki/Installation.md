@@ -65,7 +65,7 @@ npm view @aziron/atlas version
 To pin this release for reproducible installs, specify the version.
 
 ```sh
-npm install -g @aziron/atlas@0.1.61
+npm install -g @aziron/atlas@0.1.62
 ```
 
 ### Install for one project
@@ -106,7 +106,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.61
+VERSION=0.1.62
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -132,7 +132,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
+distribution's package manager to install it. For Atlas 0.1.62, use Homebrew,
 public npm, or a release archive on Linux.
 
 ## Updates

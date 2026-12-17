@@ -40,7 +40,7 @@ A partial response can omit other matches. Narrow the search before concluding t
 
 ## Use a query pipeline
 
-Pass this object as the arguments to `code_query` in Atlas 0.1.61. Replace the
+Pass this object as the arguments to `code_query` in Atlas 0.1.62. Replace the
 workspace with the absolute root of the current checkout. For linked Git
 worktrees, use the worktree you are editing.
 

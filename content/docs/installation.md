@@ -1,7 +1,6 @@
 # Installation
 
-Install the current Atlas release through Homebrew, npm, PyPI, or a GitHub
-release archive. Pick the channel that matches how you manage software on the
+Install Atlas through Homebrew, npm, PyPI, or a GitHub release archive. Pick the channel that matches how you manage software on the
 target machine.
 
 | Channel | Best for | Platforms |
@@ -66,7 +65,7 @@ npm view @aziron/atlas version
 To pin this release for reproducible installs, specify the version.
 
 ```sh
-npm install -g @aziron/atlas@0.1.61
+npm install -g @aziron/atlas@0.1.62
 ```
 
 ### Install for one project
@@ -101,7 +100,7 @@ For the current release, install `@aziron/atlas` from the public npm registry.
 
 ## Python (pip or pipx)
 
-Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/).
+Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/). PyPI currently provides Atlas 0.1.61. For 0.1.62, use Homebrew, npm or a release archive.
 
 ```sh
 python -m pip install aziron-atlas
@@ -123,7 +122,7 @@ version and platform from
 [GitHub Releases](https://github.com/aziron-ai/atlas/releases/latest):
 
 ```sh
-VERSION=0.1.61
+VERSION=0.1.62
 OS=darwin       # darwin or linux
 ARCH=arm64      # arm64 or amd64
 ASSET="atlas_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -149,8 +148,8 @@ release page, extract the `atlas.exe` executable, and add its directory to
 
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
-distribution's package manager to install it. For Atlas 0.1.61, use Homebrew,
-public npm, PyPI, or a release archive on Linux.
+distribution's package manager to install it. For Atlas 0.1.62, use Homebrew,
+public npm, or a release archive on Linux.
 
 ## Updates
 

@@ -55,7 +55,7 @@ npm install -g @aziron/atlas@latest
 
 #### Python (pip or pipx)
 
-Activate the environment you used for installation. In 0.1.61, `atlas update status` may show `unknown-managed`. Confirm the package with `python -m pip show aziron-atlas` and upgrade in the same environment.
+Activate the environment you used for installation. PyPI currently provides Atlas 0.1.61, so this method stays on that version. In 0.1.61, `atlas update status` may show `unknown-managed`. Confirm the package with `python -m pip show aziron-atlas` and upgrade in the same environment.
 
 ```sh
 python -m pip install --upgrade aziron-atlas
@@ -140,7 +140,7 @@ Another installation may appear first on your path. Use `type -a atlas` on macOS
 
 ### The download fails or the checksum differs
 
-If a direct 0.1.60 install reports `has no artifact` for 0.1.61, run `atlas update connection` to check the source. With `aziron-ai/atlas` on GitHub, the updater looks for a standalone executable. The [0.1.61 release](https://github.com/aziron-ai/atlas/releases/tag/v0.1.61) provides compressed archives. Follow the Archive steps above, keep the old binary for rollback, then verify the new version and reopen the same project. This download error does not require reindexing.
+If a direct 0.1.60 or 0.1.61 install reports `has no artifact` for 0.1.62, run `atlas update connection` to check the source. With `aziron-ai/atlas` on GitHub, the updater looks for a standalone executable. The [0.1.62 release](https://github.com/aziron-ai/atlas/releases/tag/v0.1.62) provides compressed archives. Follow the Archive steps above, keep the old binary for rollback, then verify the new version and reopen the same project. This download error does not require reindexing.
 
 Check your connection, available space and the selected platform. For npm, compare `npm view @aziron/atlas version` with the release. A new package can take a few minutes to appear. Retry through the original channel. Never bypass a checksum failure. Keep using your verified version until the download checks out.
 
@@ -184,7 +184,7 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 
 ### Restore the matching version
 
-Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
+Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.61` only if 0.1.61 was your working version. Homebrew reinstall normally selects the current release.
 
 For pip, check that your previous version has a compatible wheel in the [PyPI release history](https://pypi.org/project/aziron-atlas/#history). Replace `VERSION` with the recorded version in `python -m pip install "aziron-atlas==VERSION"`. If you switched from a different installation method, restore that original installation instead.
 
@@ -201,6 +201,10 @@ Without a usable backup, keep the affected files separate. For a source-only pro
 [Report a problem](https://github.com/aziron-ai/atlas/issues) with the old and new versions, operating system, install channel, failed step, exact error and whether the checkout is linked. Remove private paths, repository names, source, tokens and personal data. Keep logs, configuration and backups private.
 
 ## Release history
+
+### 0.1.62
+
+With a local Atlas service running, `atlas index .` or another relative path could index the folder where the service was started. Atlas now uses the folder you run the command from. If you indexed that way before, run `atlas index .` from the intended checkout and confirm the project with `atlas status`. Atlas also stops an update if its release source changes before installation. [Release notes](https://github.com/aziron-ai/atlas/releases/tag/v0.1.62)
 
 ### 0.1.61
 

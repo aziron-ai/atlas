@@ -170,7 +170,7 @@ Stop Atlas and connected clients. Move the affected local index to a separate pr
 
 ### Restore the matching version
 
-Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.60` only if 0.1.60 was your working version. Homebrew reinstall normally selects the current release.
+Use your previous verified installer or [release archive](https://github.com/aziron-ai/atlas/releases). For a global npm install, pin the version you recorded. For example, use `npm install -g @aziron/atlas@0.1.61` only if 0.1.61 was your working version. Homebrew reinstall normally selects the current release.
 
 If you have a backup, copy the complete pre-upgrade `.atlas` folder back into its original location. Never merge old and new index files or open upgraded data with an older binary. Restore only the client settings you changed.
 
@@ -185,6 +185,10 @@ Without a usable backup, keep the affected files separate. For a source-only pro
 [Report a problem](https://github.com/aziron-ai/atlas/issues) with the old and new versions, operating system, install channel, failed step, exact error and whether the checkout is linked. Remove private paths, repository names, source, tokens and personal data. Keep logs, configuration and backups private.
 
 ## Release history
+
+### 0.1.62
+
+With a local Atlas service running, `atlas index .` or another relative path could index the folder where the service was started. Atlas now uses the folder you run the command from. If you indexed that way before, run `atlas index .` from the intended checkout and confirm the project with `atlas status`. Atlas also stops an update if its release source changes before installation. [Release notes](https://github.com/aziron-ai/atlas/releases/tag/v0.1.62)
 
 ### 0.1.61
 
