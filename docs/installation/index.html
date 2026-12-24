@@ -99,7 +99,7 @@ atlas version</code></pre>
 <h3>GitHub Packages alternative</h3>
 <p>Some organizations use the older <code>@aziron-ai/atlas</code> package on GitHub Packages. For the current release, install <code>@aziron/atlas</code> from the public npm registry.</p>
 <h2>Python (pip or pipx)</h2>
-<p>Use Python 3.9 or later. In an active virtual environment, install <a href="https://pypi.org/project/aziron-atlas/">aziron-atlas from PyPI</a>. PyPI currently provides Atlas 0.1.61. For 0.1.62, use Homebrew, npm or a release archive.</p>
+<p>Use Python 3.9 or later. In an active virtual environment, install <a href="https://pypi.org/project/aziron-atlas/">aziron-atlas from PyPI</a>.</p>
 <pre><code>python -m pip install aziron-atlas
 atlas --version
 python -m aziron_atlas --version</code></pre>
@@ -124,7 +124,7 @@ atlas version</code></pre>
 <h3>Windows</h3>
 <p>The current release also includes a Windows amd64 archive. Download it from the same release page, extract the <code>atlas.exe</code> executable, and add its directory to <code>PATH</code>. Alternatively, the npm channel above supports Windows x64.</p>
 <h2>Native Linux Packages</h2>
-<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.62, use Homebrew, public npm, or a release archive on Linux.</p>
+<p>If your fleet uses a distribution package manager, check the assets for your chosen release for a matching <code>.deb</code>, <code>.rpm</code>, or <code>.apk</code>, and use your distribution's package manager to install it. For Atlas 0.1.62, use Homebrew, public npm, PyPI, or a release archive on Linux.</p>
 <h2>Updates</h2>
 <p>Homebrew and public npm installations enable managed updates by default. Use <code>atlas update status</code> to see your current version, installation channel, and update policy. Run <code>atlas update apply</code> to apply an available update, or <code>atlas update apply --yes</code> to confirm the upgrade in unattended scripts.</p>
 <p>For backup, verification and rollback instructions, see <a href="../upgrade/">Upgrade and recovery</a>.</p>

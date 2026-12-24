@@ -158,6 +158,16 @@ Wait for completion. Check the saved result in a new terminal. If no snapshot ap
 
 Close other clients and writers. Check free space and your permission to access the selected folder. Do not delete lock files. For a local index, run `atlas --read-only doctor --deep`. If Atlas reports damage or cannot open the data, stop and use your backup.
 
+### Your assistant still launches a copy you removed
+
+Removing the Homebrew, npm or Python package does not change your assistant settings. After switching install methods, point your assistants at the new copy and restart them. List only the assistants you use.
+
+```sh
+atlas install skill --agent claude,claude-desktop,cursor,gemini,codex,copilot-user --command "$(command -v atlas)"
+```
+
+For Codex, also run `atlas install policy --agent codex --command "$(command -v atlas)"` and review the hooks.
+
 ### Atlas is missing, disconnected or asking for permission
 
 Check that the terminal query works. Preview the registration with `atlas bootstrap --dry-run`. If the path is outdated, run `atlas bootstrap --review`, then reconnect the client. Review new permissions in that client. If the terminal works, rebuilding the index will not repair a disconnected client.

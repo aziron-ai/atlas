@@ -100,7 +100,7 @@ For the current release, install `@aziron/atlas` from the public npm registry.
 
 ## Python (pip or pipx)
 
-Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/). PyPI currently provides Atlas 0.1.61. For 0.1.62, use Homebrew, npm or a release archive.
+Use Python 3.9 or later. In an active virtual environment, install [aziron-atlas from PyPI](https://pypi.org/project/aziron-atlas/).
 
 ```sh
 python -m pip install aziron-atlas
@@ -149,7 +149,7 @@ release page, extract the `atlas.exe` executable, and add its directory to
 If your fleet uses a distribution package manager, check the assets for your
 chosen release for a matching `.deb`, `.rpm`, or `.apk`, and use your
 distribution's package manager to install it. For Atlas 0.1.62, use Homebrew,
-public npm, or a release archive on Linux.
+public npm, PyPI, or a release archive on Linux.
 
 ## Updates
 
